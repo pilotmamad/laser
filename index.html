@@ -1,1130 +1,300 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ali & Mamad — Laser Engraving</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --champagne: #C9A96E;
-      --champagne-light: #E8D5A3;
-      --champagne-dark: #A07840;
-      --orange: #E8703A;
-      --orange-dark: #C45A28;
-      --black: #0A0806;
-      --dark: #111008;
-      --mid: #1C1810;
-      --surface: #221E13;
-      --text: #F0E8D8;
-      --text-muted: #9A8F7A;
-      --border: rgba(201,169,110,0.18);
-      --glow: rgba(232,112,58,0.15);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--black);
-      color: var(--text);
-      font-family: 'Jost', sans-serif;
-      font-weight: 300;
-      overflow-x: hidden;
-      cursor: none;
-    }
-
-    /* CUSTOM CURSOR */
-    .cursor {
-      width: 10px; height: 10px;
-      background: var(--orange);
-      border-radius: 50%;
-      position: fixed; top: 0; left: 0;
-      pointer-events: none;
-      z-index: 9999;
-      transform: translate(-50%, -50%);
-      transition: transform 0.1s, background 0.2s;
-      mix-blend-mode: normal;
-    }
-    .cursor-ring {
-      width: 36px; height: 36px;
-      border: 1px solid rgba(201,169,110,0.6);
-      border-radius: 50%;
-      position: fixed; top: 0; left: 0;
-      pointer-events: none;
-      z-index: 9998;
-      transform: translate(-50%, -50%);
-      transition: transform 0.18s ease, width 0.2s, height 0.2s, opacity 0.2s;
-    }
-    @media (hover: none) { .cursor, .cursor-ring { display: none; } body { cursor: auto; } }
-
-    /* NOISE TEXTURE OVERLAY */
-    body::before {
-      content: '';
-      position: fixed; inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-      pointer-events: none; z-index: 1; opacity: 0.4;
-    }
-
-    /* NAV */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0;
-      z-index: 100;
-      padding: 22px 40px;
-      display: flex; align-items: center; justify-content: space-between;
-      background: linear-gradient(to bottom, rgba(10,8,6,0.95), transparent);
-      backdrop-filter: blur(2px);
-    }
-    .nav-logo {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--champagne);
-      text-decoration: none;
-    }
-    .nav-logo span { color: var(--orange); }
-    .nav-links {
-      display: flex; gap: 36px; list-style: none;
-    }
-    .nav-links a {
-      font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--text-muted); text-decoration: none;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--champagne); }
-    .nav-cta {
-      background: transparent;
-      border: 1px solid var(--champagne);
-      color: var(--champagne);
-      padding: 9px 22px;
-      font-family: 'Jost', sans-serif;
-      font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
-      cursor: none; transition: all 0.25s;
-      text-decoration: none;
-    }
-    .nav-cta:hover { background: var(--champagne); color: var(--black); }
-    .nav-hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; border: none; background: none; padding: 4px; }
-    .nav-hamburger span { display: block; width: 24px; height: 1px; background: var(--champagne); transition: all 0.3s; }
-
-    @media (max-width: 768px) {
-      nav { padding: 18px 24px; }
-      .nav-links, .nav-cta { display: none; }
-      .nav-hamburger { display: flex; }
-      .nav-links.open {
-        display: flex; flex-direction: column; gap: 20px;
-        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-        background: rgba(10,8,6,0.98);
-        align-items: center; justify-content: center;
-        z-index: 99;
-      }
-      .nav-links.open a { font-size: 1.1rem; color: var(--text); }
-      .nav-hamburger { z-index: 101; position: relative; }
-    }
-
-    /* HERO */
-    .hero {
-      min-height: 100vh;
-      display: flex; align-items: center; justify-content: center;
-      position: relative; overflow: hidden;
-      padding: 120px 40px 80px;
-    }
-    .hero-bg {
-      position: absolute; inset: 0;
-      background:
-        radial-gradient(ellipse 80% 60% at 60% 40%, rgba(232,112,58,0.07) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 80% at 20% 70%, rgba(201,169,110,0.06) 0%, transparent 60%),
-        linear-gradient(160deg, #0A0806 0%, #111008 50%, #0D0A06 100%);
-    }
-    .hero-lines {
-      position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-    }
-    .hero-lines::before, .hero-lines::after {
-      content: '';
-      position: absolute;
-      border: 1px solid var(--border);
-    }
-    .hero-lines::before {
-      width: 420px; height: 420px; border-radius: 50%;
-      right: -100px; top: 50%; transform: translateY(-50%);
-      animation: spin 40s linear infinite;
-    }
-    .hero-lines::after {
-      width: 280px; height: 280px; border-radius: 50%;
-      right: 30px; top: 50%; transform: translateY(-50%);
-      animation: spin 30s linear infinite reverse;
-    }
-    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
-
-    .hero-content {
-      position: relative; z-index: 2;
-      max-width: 800px; text-align: center;
-    }
-    .hero-eyebrow {
-      font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase;
-      color: var(--orange); margin-bottom: 28px;
-      display: flex; align-items: center; justify-content: center; gap: 14px;
-    }
-    .hero-eyebrow::before, .hero-eyebrow::after {
-      content: ''; display: block; width: 40px; height: 1px; background: var(--orange); opacity: 0.5;
-    }
-    .hero-title {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2.8rem, 8vw, 6rem);
-      font-weight: 700; line-height: 1.06;
-      margin-bottom: 10px;
-      background: linear-gradient(135deg, var(--champagne-light) 0%, var(--champagne) 50%, var(--champagne-dark) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero-title-italic {
-      font-style: italic;
-      background: linear-gradient(135deg, var(--orange) 0%, var(--champagne) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero-sub {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(1rem, 2.5vw, 1.35rem);
-      color: var(--text-muted); letter-spacing: 0.06em;
-      margin: 22px 0 44px;
-    }
-    .hero-actions {
-      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
-      color: #fff; padding: 15px 36px;
-      font-family: 'Jost', sans-serif; font-size: 0.78rem;
-      letter-spacing: 0.14em; text-transform: uppercase;
-      border: none; cursor: none; text-decoration: none; display: inline-block;
-      transition: all 0.25s; position: relative; overflow: hidden;
-    }
-    .btn-primary::after {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
-      opacity: 0; transition: opacity 0.25s;
-    }
-    .btn-primary:hover::after { opacity: 1; }
-    .btn-secondary {
-      border: 1px solid var(--border);
-      color: var(--champagne); padding: 15px 36px;
-      font-family: 'Jost', sans-serif; font-size: 0.78rem;
-      letter-spacing: 0.14em; text-transform: uppercase;
-      background: transparent; cursor: none; text-decoration: none; display: inline-block;
-      transition: all 0.25s;
-    }
-    .btn-secondary:hover { border-color: var(--champagne); background: rgba(201,169,110,0.06); }
-
-    .hero-scroll {
-      position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      z-index: 2;
-    }
-    .scroll-text { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); }
-    .scroll-line { width: 1px; height: 48px; background: linear-gradient(to bottom, var(--champagne), transparent); animation: scrollPulse 2s ease-in-out infinite; }
-    @keyframes scrollPulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
-
-    /* SECTION COMMONS */
-    section { position: relative; z-index: 2; }
-    .section-label {
-      font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase;
-      color: var(--orange); margin-bottom: 16px;
-    }
-    .section-title {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(1.8rem, 4vw, 3rem);
-      font-weight: 600; line-height: 1.15;
-      color: var(--champagne-light);
-    }
-    .section-title em { font-style: italic; color: var(--orange); }
-    .divider {
-      width: 60px; height: 1px;
-      background: linear-gradient(to right, var(--champagne), transparent);
-      margin: 20px 0;
-    }
-
-    /* ABOUT */
-    .about {
-      padding: 100px 40px;
-      max-width: 1100px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
-    }
-    .about-text p {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.15rem; color: var(--text-muted); line-height: 1.85;
-      margin-top: 20px;
-    }
-    .about-stats {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
-    }
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 32px 28px;
-      position: relative; overflow: hidden;
-    }
-    .stat-box::before {
-      content: ''; position: absolute;
-      top: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(to right, var(--orange), var(--champagne));
-      transform: scaleX(0); transform-origin: left;
-      transition: transform 0.4s ease;
-    }
-    .stat-box:hover::before { transform: scaleX(1); }
-    .stat-num {
-      font-family: 'Playfair Display', serif;
-      font-size: 2.4rem; font-weight: 700;
-      background: linear-gradient(135deg, var(--champagne), var(--orange));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .stat-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-top: 6px; }
-    @media (max-width: 768px) {
-      .about { grid-template-columns: 1fr; gap: 50px; padding: 70px 24px; }
-    }
-
-    /* PRODUCTS */
-    .products-section {
-      padding: 100px 40px;
-      background: linear-gradient(to bottom, transparent, rgba(201,169,110,0.03), transparent);
-    }
-    .products-header { text-align: center; max-width: 600px; margin: 0 auto 60px; }
-    .products-header .divider { margin: 20px auto; }
-    .products-grid {
-      max-width: 1100px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px;
-    }
-    .product-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 42px 36px;
-      position: relative; overflow: hidden;
-      transition: border-color 0.3s;
-      cursor: none;
-    }
-    .product-card:hover { border-color: rgba(201,169,110,0.35); }
-    .product-card::after {
-      content: ''; position: absolute;
-      bottom: 0; left: 0; right: 0; height: 120px;
-      background: linear-gradient(to top, rgba(232,112,58,0.04), transparent);
-      opacity: 0; transition: opacity 0.3s;
-    }
-    .product-card:hover::after { opacity: 1; }
-    .product-icon {
-      width: 52px; height: 52px; margin-bottom: 24px;
-      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
-      font-size: 1.5rem;
-      transition: border-color 0.3s;
-    }
-    .product-card:hover .product-icon { border-color: var(--champagne); }
-    .product-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.35rem; font-weight: 600;
-      color: var(--champagne-light); margin-bottom: 10px;
-    }
-    .product-desc {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 24px;
-    }
-    .product-price-from {
-      font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--orange);
-    }
-    .product-price-num {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.6rem; font-weight: 600; color: var(--champagne);
-    }
-    .product-price-num span { font-size: 0.8rem; font-family: 'Jost', sans-serif; font-weight: 300; }
-    @media (max-width: 640px) {
-      .products-grid { grid-template-columns: 1fr; }
-      .products-section { padding: 70px 24px; }
-    }
-
-    /* QUOTE CALCULATOR */
-    .quote-section {
-      padding: 100px 40px;
-      max-width: 960px; margin: 0 auto;
-    }
-    .quote-header { text-align: center; margin-bottom: 60px; }
-    .quote-header .divider { margin: 20px auto; }
-    .quote-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 52px 48px;
-      position: relative; overflow: hidden;
-    }
-    .quote-card::before {
-      content: ''; position: absolute;
-      top: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(to right, var(--orange), var(--champagne), var(--orange));
-    }
-    /* ── MULTI-PRODUCT SLIDER STYLES ── */
-    .product-row {
-      border: 1px solid var(--border);
-      background: var(--mid);
-      padding: 28px 28px 22px;
-      margin-bottom: 3px;
-      transition: border-color 0.25s;
-      position: relative;
-    }
-    .product-row:hover { border-color: rgba(201,169,110,0.32); }
-    .product-row-top {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
-    }
-    .product-row-left {
-      display: flex; align-items: center; gap: 14px;
-    }
-    .product-row-icon {
-      width: 40px; height: 40px; flex-shrink: 0;
-      border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.15rem;
-    }
-    .product-row-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.05rem; color: var(--champagne-light); font-weight: 600;
-    }
-    .product-row-tier {
-      font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--orange); margin-top: 3px;
-    }
-    .product-row-right {
-      display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
-      text-align: right;
-    }
-    .pr-stat { text-align: right; }
-    .pr-stat-label {
-      font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--text-muted); display: block; margin-bottom: 3px;
-    }
-    .pr-stat-val {
-      font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 600;
-    }
-    .pr-stat-val.gold {
-      background: linear-gradient(135deg, var(--champagne-light), var(--champagne));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .pr-stat-val.fire {
-      background: linear-gradient(135deg, var(--orange), #F0A060);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .pr-stat-unit {
-      font-family: 'Jost', sans-serif; font-size: 0.65rem; font-weight: 300;
-      color: var(--text-muted);
-    }
-
-    /* qty pill */
-    .qty-pill {
-      display: inline-flex; align-items: center; gap: 0;
-      border: 1px solid var(--border); overflow: hidden;
-      margin-bottom: 14px;
-    }
-    .qty-btn {
-      width: 34px; height: 34px; background: var(--surface);
-      border: none; color: var(--champagne); font-size: 1.1rem;
-      cursor: none; display: flex; align-items: center; justify-content: center;
-      transition: background 0.2s;
-    }
-    .qty-btn:hover { background: rgba(201,169,110,0.12); }
-    .qty-num {
-      min-width: 52px; text-align: center;
-      font-family: 'Playfair Display', serif; font-size: 1rem;
-      color: var(--text); background: var(--mid); padding: 0 8px;
-      height: 34px; display: flex; align-items: center; justify-content: center;
-      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
-    }
-
-    /* RANGE */
-    .range-wrapper { position: relative; }
-    input[type='range'] {
-      -webkit-appearance: none; appearance: none;
-      width: 100%; height: 2px;
-      background: var(--surface); outline: none; cursor: none;
-    }
-    input[type='range']::-webkit-slider-runnable-track { height: 2px; border-radius: 0; }
-    input[type='range']::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none;
-      width: 18px; height: 18px;
-      background: var(--orange); border-radius: 50%; cursor: none;
-      border: 3px solid var(--black); box-shadow: 0 0 0 1px var(--orange);
-      margin-top: -8px; transition: transform 0.15s;
-    }
-    input[type='range']::-webkit-slider-thumb:hover { transform: scale(1.25); }
-    input[type='range']::-moz-range-thumb {
-      width: 18px; height: 18px;
-      background: var(--orange); border-radius: 50%; cursor: pointer;
-      border: 3px solid var(--black); box-shadow: 0 0 0 1px var(--orange);
-    }
-    .range-ticks {
-      display: flex; justify-content: space-between; padding-top: 9px;
-    }
-    .range-tick {
-      font-size: 0.6rem; letter-spacing: 0.08em; color: var(--text-muted); text-align: center;
-    }
-    .range-tick.active { color: var(--champagne); }
-
-    /* GRAND TOTAL */
-    .grand-total-bar {
-      background: linear-gradient(135deg, rgba(232,112,58,0.1), rgba(201,169,110,0.07));
-      border: 1px solid var(--champagne);
-      padding: 28px 32px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
-      margin-top: 3px;
-    }
-    .gt-label {
-      font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--champagne-light);
-    }
-    .gt-label span {
-      display: block; font-family: 'Jost', sans-serif; font-size: 0.65rem;
-      letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted);
-      font-weight: 300; margin-bottom: 4px;
-    }
-    .gt-value {
-      font-family: 'Playfair Display', serif; font-size: 2.4rem; font-weight: 700;
-      background: linear-gradient(135deg, var(--orange), #F0A060);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .gt-value-unit {
-      font-family: 'Jost', sans-serif; font-size: 0.9rem; font-weight: 300; color: var(--text-muted);
-    }
-    .gt-savings {
-      text-align: right;
-    }
-    .gt-savings-label {
-      font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted);
-      display: block; margin-bottom: 4px;
-    }
-    .gt-savings-val {
-      font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 600;
-      background: linear-gradient(135deg, var(--champagne-light), var(--champagne));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-
-    .quote-cta {
-      margin-top: 32px; text-align: center;
-    }
-    .quote-cta p {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1rem; color: var(--text-muted); margin-bottom: 20px;
-    }
-
-    @media (max-width: 640px) {
-      .quote-card { padding: 28px 18px; }
-      .quote-section { padding: 70px 18px; }
-      .product-row { padding: 22px 18px 18px; }
-      .product-row-right { gap: 12px; }
-      .grand-total-bar { padding: 22px 20px; }
-      .gt-value { font-size: 1.9rem; }
-    }
-
-    /* HOW IT WORKS */
-    .how-section {
-      padding: 100px 40px;
-      background: linear-gradient(to bottom, transparent, rgba(201,169,110,0.025), transparent);
-    }
-    .how-header { text-align: center; max-width: 600px; margin: 0 auto 60px; }
-    .how-header .divider { margin: 20px auto; }
-    .how-steps {
-      max-width: 900px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
-    }
-    .step-card {
-      padding: 36px 28px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      position: relative;
-    }
-    .step-num {
-      font-family: 'Playfair Display', serif;
-      font-size: 3rem; font-weight: 700; line-height: 1;
-      color: rgba(201,169,110,0.12); margin-bottom: 16px;
-    }
-    .step-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 1rem; color: var(--champagne); margin-bottom: 10px;
-    }
-    .step-desc {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 0.95rem; color: var(--text-muted); line-height: 1.7;
-    }
-    @media (max-width: 768px) {
-      .how-steps { grid-template-columns: 1fr 1fr; }
-      .how-section { padding: 70px 24px; }
-    }
-    @media (max-width: 480px) {
-      .how-steps { grid-template-columns: 1fr; }
-    }
-
-    /* CONTACT */
-    .contact-section {
-      padding: 100px 40px;
-      max-width: 700px; margin: 0 auto; text-align: center;
-    }
-    .contact-section .divider { margin: 20px auto; }
-    .contact-desc {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.15rem; color: var(--text-muted); line-height: 1.8; margin: 20px 0 40px;
-    }
-    .contact-links {
-      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
-    }
-    .contact-link {
-      border: 1px solid var(--border);
-      padding: 14px 30px;
-      font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--champagne); text-decoration: none;
-      transition: all 0.25s; cursor: none;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .contact-link:hover { border-color: var(--champagne); background: rgba(201,169,110,0.07); }
-    .contact-link svg { width: 16px; height: 16px; }
-
-    /* FOOTER */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 40px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
-    }
-    .footer-logo {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.1rem; color: var(--champagne);
-    }
-    .footer-logo span { color: var(--orange); }
-    .footer-tagline {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 0.9rem; color: var(--text-muted); letter-spacing: 0.06em;
-    }
-    .footer-copy {
-      font-size: 0.68rem; letter-spacing: 0.1em; color: var(--text-muted);
-    }
-    @media (max-width: 600px) {
-      footer { padding: 30px 24px; flex-direction: column; text-align: center; }
-    }
-
-    /* ANIMATIONS */
-    .reveal {
-      opacity: 0; transform: translateY(28px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-    .reveal.visible { opacity: 1; transform: none; }
-    .reveal-delay-1 { transition-delay: 0.1s; }
-    .reveal-delay-2 { transition-delay: 0.2s; }
-    .reveal-delay-3 { transition-delay: 0.3s; }
-
-    /* Floating engraving particles */
-    .particle {
-      position: fixed; pointer-events: none; z-index: 0;
-      width: 2px; height: 2px; border-radius: 50%;
-      background: var(--champagne); opacity: 0;
-      animation: floatParticle 8s ease-in-out infinite;
-    }
-    @keyframes floatParticle {
-      0% { opacity: 0; transform: translateY(0) scale(0); }
-      10% { opacity: 0.4; transform: translateY(-20px) scale(1); }
-      90% { opacity: 0.1; }
-      100% { opacity: 0; transform: translateY(-120px) scale(0); }
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RTLH — Live Engraving Atelier | UAE</title>
+  <meta name="description" content="RTLH is a premium engraving atelier in the UAE specialising in live event engraving and bespoke personalised pieces.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
 <body>
 
-  <!-- Custom Cursor -->
-  <div class="cursor" id="cursor"></div>
-  <div class="cursor-ring" id="cursorRing"></div>
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="nav-logo"><span class="gold">RTLH</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="products.html">Products</a></li>
+    <li><a href="events.html">Events &amp; Corporate</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="events.html" class="nav-cta">Book an Event</a></li>
+  </ul>
+  <button class="nav-toggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
 
-  <!-- NAV -->
-  <nav>
-    <a class="nav-logo" href="#">Ali <span>&</span> Mamad</a>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="#products" onclick="closeMenu()">Products</a></li>
-      <li><a href="#quote" onclick="closeMenu()">Get a Quote</a></li>
-      <li><a href="#how" onclick="closeMenu()">How It Works</a></li>
-      <li><a href="#contact" onclick="closeMenu()">Contact</a></li>
-    </ul>
-    <a class="nav-cta" href="#quote">Instant Quote</a>
-    <button class="nav-hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
+<nav class="nav-mobile">
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="products.html">Products</a></li>
+    <li><a href="events.html">Events &amp; Corporate</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-bg"></div>
-    <div class="hero-lines"></div>
-    <div class="hero-content">
-      <div class="hero-eyebrow">UAE Laser Engraving · Events & Pop-Ups</div>
-      <h1 class="hero-title">
-        Crafted With<br>
-        <span class="hero-title-italic">Precision & Soul</span>
-      </h1>
-      <p class="hero-sub">
-        Bespoke laser-engraved gifts for every occasion.<br>
-        Personalised for the people who matter most.
-      </p>
-      <div class="hero-actions">
-        <a href="#quote" class="btn-primary">Get an Instant Quote</a>
-        <a href="#products" class="btn-secondary">Explore Products</a>
-      </div>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-ornament">R</div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="eyebrow">UAE's Engraving Atelier</span>
     </div>
-    <div class="hero-scroll">
-      <span class="scroll-text">Scroll</span>
-      <div class="scroll-line"></div>
+    <h1>Live<br><em>Engraving,</em><br>Crafted in<br>the Moment</h1>
+    <p class="hero-sub">A refined engraving experience for events, gatherings, and corporate moments across the UAE.</p>
+    <div class="hero-actions">
+      <a href="events.html" class="btn btn-gold">
+        <span>Book Your Event</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="products.html" class="btn btn-outline-light">
+        <span>Explore Products</span>
+      </a>
     </div>
-  </section>
+  </div>
 
-  <!-- ABOUT -->
-  <section>
-    <div class="about">
-      <div class="about-text reveal">
-        <div class="section-label">Our Story</div>
-        <h2 class="section-title">Where <em>Tradition</em> Meets Modern Craft</h2>
-        <div class="divider"></div>
-        <p>Born in the UAE, Ali & Mamad is a laser engraving studio dedicated to creating meaningful, personalised gifts rooted in Emirati culture and contemporary elegance.</p>
-        <p>From vibrant event pop-ups to corporate gifting, every piece is engraved with intention — a lasting mark on moments that matter.</p>
-      </div>
-      <div class="about-stats reveal reveal-delay-1">
-        <div class="stat-box">
-          <div class="stat-num">4</div>
-          <div class="stat-label">Signature Products</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num">UAE</div>
-          <div class="stat-label">Based & Crafted</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num">∞</div>
-          <div class="stat-label">Personalisation</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num">100%</div>
-          <div class="stat-label">Bespoke Quality</div>
-        </div>
-      </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span class="hero-scroll-label">Scroll</span>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <div class="ticker-item">Live Engraving<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Bespoke Pieces<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Crafted in the Moment<div class="ticker-dot"></div></div>
+    <div class="ticker-item">UAE Weddings<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Corporate Gifting<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Refined Precision<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Curated Experience<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Live Engraving<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Bespoke Pieces<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Crafted in the Moment<div class="ticker-dot"></div></div>
+    <div class="ticker-item">UAE Weddings<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Corporate Gifting<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Refined Precision<div class="ticker-dot"></div></div>
+    <div class="ticker-item">Curated Experience<div class="ticker-dot"></div></div>
+  </div>
+</div>
+
+<!-- LIVE EXPERIENCE -->
+<section class="live-section section">
+  <div class="live-watermark" aria-hidden="true">LIVE</div>
+
+  <div class="live-intro">
+    <div class="reveal">
+      <p class="eyebrow">The Experience</p>
+      <div class="divider" style="margin-top:1rem"></div>
+      <h2 class="display-lg" style="margin-top:1.5rem">An Experience,<br><em>Not Just a Product</em></h2>
     </div>
-  </section>
-
-  <!-- INSTANT QUOTE — multi-product -->
-  <section class="quote-section" id="quote">
-    <div class="quote-header reveal">
-      <div class="section-label">Pricing Calculator</div>
-      <h2 class="section-title">Get an <em>Instant</em> Quote</h2>
-      <div class="divider"></div>
-      <p style="font-family:'Cormorant Garamond',serif;color:var(--text-muted);font-size:1.05rem;line-height:1.7;">
-        Slide each product to your desired quantity — all prices update together in real time.
-      </p>
-    </div>
-
-    <div class="quote-card reveal">
-
-      <!-- MUBKHAR -->
-      <div class="product-row" id="row-mubkhar">
-        <div class="product-row-top">
-          <div class="product-row-left">
-            <div class="product-row-icon">🪔</div>
-            <div>
-              <div class="product-row-name">Mubkhar</div>
-              <div class="product-row-tier" id="tier-mubkhar">Slide to set quantity</div>
-            </div>
-          </div>
-          <div class="product-row-right">
-            <div class="pr-stat">
-              <span class="pr-stat-label">Qty</span>
-              <span class="pr-stat-val gold" id="qty-mubkhar">0</span>
-              <span class="pr-stat-unit"> pcs</span>
-            </div>
-            <div class="pr-stat">
-              <span class="pr-stat-label">Per Piece</span>
-              <span class="pr-stat-val gold" id="ppe-mubkhar">110</span>
-              <span class="pr-stat-unit"> AED</span>
-            </div>
-            <div class="pr-stat">
-              <span class="pr-stat-label">Subtotal</span>
-              <span class="pr-stat-val fire" id="sub-mubkhar">0</span>
-              <span class="pr-stat-unit"> AED</span>
-            </div>
-          </div>
-        </div>
-        <div class="range-wrapper">
-          <input type="range" id="sl-mubkhar" min="0" max="100" value="0" oninput="updateAll()" />
-        </div>
-        <div class="range-ticks">
-          <span class="range-tick" data-prod="mubkhar" data-idx="0">0</span>
-          <span class="range-tick" data-prod="mubkhar" data-idx="1">10</span>
-          <span class="range-tick" data-prod="mubkhar" data-idx="2">20</span>
-          <span class="range-tick" data-prod="mubkhar" data-idx="3">50</span>
-          <span class="range-tick" data-prod="mubkhar" data-idx="4">100</span>
-        </div>
-      </div>
-
-      <!-- POCKET MIRROR -->
-      <div class="product-row" id="row-mirror">
-        <div class="product-row-top">
-          <div class="product-row-left">
-            <div class="product-row-icon">🪞</div>
-            <div>
-              <div class="product-row-name">Pocket Mirror</div>
-              <div class="product-row-tier" id="tier-mirror">Slide to set quantity</div>
-            </div>
-          </div>
-          <div class="product-row-right">
-            <div class="pr-stat">
-              <span class="pr-stat-label">Qty</span>
-              <span class="pr-stat-val gold" id="qty-mirror">0</span>
-              <span class="pr-stat-unit"> pcs</span>
-            </div>
-            <div class="pr-stat">
-              <span class="pr-stat-label">Per Piece</span>
-              <span class="pr-stat-val gold" id="ppe-mirror">35</span>
-              <span class="pr-stat-unit"> AED</span>
-            </div>
-            <div class="pr-stat">
-              <span class="pr-stat-label">Subtotal</span>
-              <span class="pr-stat-val fire" id="sub-mirror">0</span>
-              <span class="pr-stat-unit"> AED</span>
-            </div>
-          </div>
-        </div>
-        <div class="range-wrapper">
-          <input type="range" id="sl-mirror" min="0" max="100" value="0" oninput="updateAll()" />
-        </div>
-        <div class="range-ticks">
-          <span class="range-tick" data-prod="mirror" data-idx="0">0</span>
-          <span class="range-tick" data-prod="mirror" data-idx="1">10</span>
-          <span class="range-tick" data-prod="mirror" data-idx="2">20</span>
-          <span class="range-tick" data-prod="mirror" data-idx="3">50</span>
-          <span class="range-tick" data-prod="mirror" data-idx="4">100</span>
-        </div>
-      </div>
-
-      <!-- LEATHER CHARM -->
-      <div class="product-row" id="row-charm">
-        <div class="product-row-top">
-          <div class="product-row-left">
-            <div class="product-row-icon">🔑</div>
-            <div>
-              <div class="product-row-name">Leather Charm</div>
-              <div class="product-row-tier" id="tier-charm">Slide to set quantity</div>
-            </div>
-          </div>
-          <div class="product-row-right">
-            <div class="pr-stat">
-              <span class="pr-stat-label">Qty</span>
-              <span class="pr-stat-val gold" id="qty-charm">0</span>
-              <span class="pr-stat-unit"> pcs</span>
-            </div>
-            <div class="pr-stat">
-              <span class="pr-stat-label">Per Piece</span>
-              <span class="pr-stat-val gold" id="ppe-charm">35</span>
-              <span class="pr-stat-unit"> AED</span>
-            </div>
-            <div class="pr-stat">
-              <span class="pr-stat-label">Subtotal</span>
-              <span class="pr-stat-val fire" id="sub-charm">0</span>
-              <span class="pr-stat-unit"> AED</span>
-            </div>
-          </div>
-        </div>
-        <div class="range-wrapper">
-          <input type="range" id="sl-charm" min="0" max="100" value="0" oninput="updateAll()" />
-        </div>
-        <div class="range-ticks">
-          <span class="range-tick" data-prod="charm" data-idx="0">0</span>
-          <span class="range-tick" data-prod="charm" data-idx="1">10</span>
-          <span class="range-tick" data-prod="charm" data-idx="2">20</span>
-          <span class="range-tick" data-prod="charm" data-idx="3">50</span>
-          <span class="range-tick" data-prod="charm" data-idx="4">100</span>
-        </div>
-      </div>
-
-      <!-- MAGSAFE WALLET -->
-      <div class="product-row" id="row-wallet">
-        <div class="product-row-top">
-          <div class="product-row-left">
-            <div class="product-row-icon">📱</div>
-            <div>
-              <div class="product-row-name">MagSafe Wallet</div>
-              <div class="product-row-tier" id="tier-wallet">Slide to set quantity</div>
-            </div>
-          </div>
-          <div class="product-row-right">
-            <div class="pr-stat">
-              <span class="pr-stat-label">Qty</span>
-              <span class="pr-stat-val gold" id="qty-wallet">0</span>
-              <span class="pr-stat-unit"> pcs</span>
-            </div>
-            <div class="pr-stat">
-              <span class="pr-stat-label">Per Piece</span>
-              <span class="pr-stat-val gold" id="ppe-wallet">70</span>
-              <span class="pr-stat-unit"> AED</span>
-            </div>
-            <div class="pr-stat">
-              <span class="pr-stat-label">Subtotal</span>
-              <span class="pr-stat-val fire" id="sub-wallet">0</span>
-              <span class="pr-stat-unit"> AED</span>
-            </div>
-          </div>
-        </div>
-        <div class="range-wrapper">
-          <input type="range" id="sl-wallet" min="0" max="100" value="0" oninput="updateAll()" />
-        </div>
-        <div class="range-ticks">
-          <span class="range-tick" data-prod="wallet" data-idx="0">0</span>
-          <span class="range-tick" data-prod="wallet" data-idx="1">10</span>
-          <span class="range-tick" data-prod="wallet" data-idx="2">20</span>
-          <span class="range-tick" data-prod="wallet" data-idx="3">50</span>
-          <span class="range-tick" data-prod="wallet" data-idx="4">100</span>
-        </div>
-      </div>
-
-      <!-- GRAND TOTAL -->
-      <div class="grand-total-bar">
-        <div class="gt-label">
-          <span>Grand Total</span>
-          <div class="gt-value" id="grandTotal">0 <span class="gt-value-unit">AED</span></div>
-        </div>
-        <div class="gt-savings">
-          <span class="gt-savings-label">Total Savings vs Retail</span>
-          <div class="gt-savings-val" id="grandSavings">0 AED</div>
-        </div>
-      </div>
-
-      <div class="quote-cta">
-        <p>Happy with your selection? Send us the order via WhatsApp and we'll handle the rest.</p>
-        <a href="https://wa.me/971507876980?text=Hi%20Ali%20%26%20Mamad!%20I%27d%20like%20to%20place%20an%20order."
-           class="btn-primary" style="display:inline-block;cursor:none;">
-          Order via WhatsApp
+    <div class="reveal d2">
+      <p class="body-lg" style="margin-bottom:1.5rem">We don't simply engrave objects — we create moments. RTLH brings the full engraving experience live to your event, where each guest watches their piece come to life before their eyes.</p>
+      <p class="body-md">From intimate gatherings to grand corporate occasions, the act of personalization becomes the memory itself. Refined, immediate, unforgettable.</p>
+      <div style="margin-top:2rem">
+        <a href="events.html" class="btn btn-outline">
+          <span>How It Works</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- PRODUCTS -->
-  <section class="products-section" id="products">
-    <div class="products-header reveal">
-      <div class="section-label">What We Engrave</div>
-      <h2 class="section-title">Our <em>Signature</em> Collection</h2>
-      <div class="divider"></div>
-      <p style="font-family:'Cormorant Garamond',serif;color:var(--text-muted);font-size:1.05rem;line-height:1.7;">
-        Four carefully chosen products, each crafted to carry a personal touch.
-      </p>
+  <div class="live-steps">
+    <div class="live-step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title">We Arrive at Your Event</div>
+      <p class="step-desc">Our atelier comes to you — fully equipped, elegantly set up, and ready to become part of your occasion. A curated presence that elevates any setting.</p>
     </div>
-    <div class="products-grid">
-      <div class="product-card reveal">
-        <div class="product-icon">🪔</div>
-        <div class="product-name">Mubkhar</div>
-        <p class="product-desc">Elegant Arabic incense burners, laser-engraved with names, patterns, or calligraphy. A timeless Emirati gift for events and celebrations.</p>
-        <div class="product-price-from">Starting from</div>
-        <div class="product-price-num">40 <span>AED / piece</span></div>
-      </div>
-      <div class="product-card reveal reveal-delay-1">
-        <div class="product-icon">🪞</div>
-        <div class="product-name">Pocket Mirror</div>
-        <p class="product-desc">Compact pocket mirrors engraved with beautiful custom designs — a luxurious keepsake for weddings, graduations, and special events.</p>
-        <div class="product-price-from">Starting from</div>
-        <div class="product-price-num">13 <span>AED / piece</span></div>
-      </div>
-      <div class="product-card reveal reveal-delay-2">
-        <div class="product-icon">🔑</div>
-        <div class="product-name">Leather Charm</div>
-        <p class="product-desc">Premium leather charms engraved with initials, logos, or meaningful symbols. Perfect as bag tags, keychains, or event favours.</p>
-        <div class="product-price-from">Starting from</div>
-        <div class="product-price-num">10 <span>AED / piece</span></div>
-      </div>
-      <div class="product-card reveal reveal-delay-3">
-        <div class="product-icon">📱</div>
-        <div class="product-name">MagSafe Wallet</div>
-        <p class="product-desc">Sleek MagSafe-compatible wallets engraved with your design, logo, or name. The modern gift for the discerning individual.</p>
-        <div class="product-price-from">Starting from</div>
-        <div class="product-price-num">25 <span>AED / piece</span></div>
-      </div>
+    <div class="live-step reveal d1">
+      <div class="step-num">02</div>
+      <div class="step-title">Guests Choose Their Piece</div>
+      <p class="step-desc">From our refined selection of products — wallets, mirrors, mubkhar, and more — guests select the item that speaks to them.</p>
     </div>
-  </section>
+    <div class="live-step reveal d2">
+      <div class="step-num">03</div>
+      <div class="step-title">Engraved Before Their Eyes</div>
+      <p class="step-desc">With precision and craft, we engrave each piece on the spot. Names, initials, symbols — made permanent in seconds, made personal for a lifetime.</p>
+    </div>
+    <div class="live-step reveal d3">
+      <div class="step-num">04</div>
+      <div class="step-title">A Memory They Keep</div>
+      <p class="step-desc">The guest leaves with something no one else has — a bespoke, personalised piece that carries the essence of your event long after it ends.</p>
+    </div>
+  </div>
+</section>
 
-  <!-- HOW IT WORKS -->
-  <section class="how-section" id="how">
-    <div class="how-header reveal">
-      <div class="section-label">The Process</div>
-      <h2 class="section-title">How It <em>Works</em></h2>
-      <div class="divider"></div>
+<!-- USE CASES -->
+<section class="use-cases section">
+  <div class="container">
+    <div class="reveal" style="text-align:center; max-width:560px; margin:0 auto">
+      <p class="eyebrow" style="color:var(--gold)">Where We Appear</p>
+      <div class="divider divider-center" style="margin-top:1rem"></div>
+      <h2 class="display-md" style="margin-top:1.5rem; color:var(--white)">Every Occasion Deserves<br><em>Bespoke</em></h2>
     </div>
-    <div class="how-steps">
-      <div class="step-card reveal">
-        <div class="step-num">01</div>
-        <div class="step-title">Choose Your Product</div>
-        <p class="step-desc">Select from our curated range of engraveable products tailored for events, gifting, and pop-ups.</p>
+  </div>
+  <div class="use-cases-grid">
+    <div class="uc-card reveal">
+      <div class="uc-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 22V8M12 8C12 5 9 3 6 4M12 8C12 5 15 3 18 4M6 4C4 5 3 7 3 9c0 4 4 7 9 13M18 4c2 1 3 3 3 5 0 4-4 7-9 13"/></svg>
       </div>
-      <div class="step-card reveal reveal-delay-1">
-        <div class="step-num">02</div>
-        <div class="step-title">Share Your Design</div>
-        <p class="step-desc">Send us your name, logo, or artwork via WhatsApp. Our team helps you perfect the design.</p>
-      </div>
-      <div class="step-card reveal reveal-delay-2">
-        <div class="step-num">03</div>
-        <div class="step-title">We Engrave</div>
-        <p class="step-desc">Our precision laser engraving machine etches your design flawlessly onto every piece.</p>
-      </div>
-      <div class="step-card reveal reveal-delay-3">
-        <div class="step-num">04</div>
-        <div class="step-title">Delivered to You</div>
-        <p class="step-desc">Receive your premium engraved pieces, ready to gift, display, or delight your guests.</p>
-      </div>
+      <h3>Weddings</h3>
+      <p>Transform wedding gifts into eternal keepsakes. A live engraving station becomes the most talked-about element of any celebration.</p>
     </div>
-  </section>
+    <div class="uc-card reveal d1">
+      <div class="uc-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <h3>Private Gatherings</h3>
+      <p>Intimate evenings, henna nights, baby showers — each guest receives a personalised piece that captures the warmth of the moment.</p>
+    </div>
+    <div class="uc-card reveal d2">
+      <div class="uc-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M12 12v4M10 14h4"/></svg>
+      </div>
+      <h3>Corporate Events</h3>
+      <p>Elevate brand activations and conferences with live engraved corporate gifts. A premium touchpoint that leaves a refined, lasting impression.</p>
+    </div>
+    <div class="uc-card reveal d3">
+      <div class="uc-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <h3>Pop-ups &amp; Retail</h3>
+      <p>Curated pop-up experiences in luxury venues, malls, and boutiques — where the act of engraving becomes a destination in itself.</p>
+    </div>
+  </div>
+</section>
 
-  <!-- CONTACT -->
-  <section class="contact-section" id="contact">
-    <div class="section-label reveal">Get In Touch</div>
-    <h2 class="section-title reveal reveal-delay-1">Let's Create <em>Together</em></h2>
-    <div class="divider reveal reveal-delay-1"></div>
-    <p class="contact-desc reveal reveal-delay-2">
-      Based in the UAE and ready to bring your vision to life — at events, pop-ups, or private orders. Reach out today.
-    </p>
-    <div class="contact-links reveal reveal-delay-3">
-      <a class="contact-link" href="https://wa.me/971507876980" target="_blank">
-        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.095.539 4.065 1.484 5.784L0 24l6.395-1.467A11.952 11.952 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.844 0-3.573-.49-5.065-1.343l-.362-.213-3.795.87.944-3.685-.232-.378A9.978 9.978 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
-        WhatsApp Us
-      </a>
-      <a class="contact-link" href="https://instagram.com/aliandmamad" target="_blank">
-        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-        Instagram
-      </a>
-      <a class="contact-link" href="mailto:hello@aliandmamad.com">
-        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/></svg>
-        Email Us
+<!-- PRODUCT HIGHLIGHTS -->
+<section class="highlights section">
+  <div class="container">
+    <div class="reveal" style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:1rem">
+      <div>
+        <p class="eyebrow">Selected Pieces</p>
+        <div class="divider" style="margin-top:1rem"></div>
+        <h2 class="display-md" style="margin-top:1.5rem">Crafted to<br><em>Be Personalised</em></h2>
+      </div>
+      <a href="products.html" class="btn btn-outline reveal d2">
+        <span>View All Products</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
     </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <div>
-      <div class="footer-logo">Ali <span>&</span> Mamad</div>
-      <div class="footer-tagline">Laser Engraving · UAE</div>
+  </div>
+  <div class="highlights-grid" style="padding:0 clamp(1.5rem,5vw,4rem)">
+    <div class="hl-card reveal">
+      <div class="hl-visual" style="background:linear-gradient(135deg,#EDE5D4,#E0D5C0)">
+        <div class="hl-badge">Signature</div>
+        <div class="hl-icon">◈</div>
+      </div>
+      <div class="hl-info">
+        <div class="hl-name">MagSafe Wallet</div>
+        <div class="hl-sub">Leather · Engravable</div>
+      </div>
     </div>
-    <div class="footer-copy">© 2025 Ali & Mamad. All rights reserved.</div>
-  </footer>
+    <div class="hl-card reveal d1">
+      <div class="hl-visual" style="background:linear-gradient(135deg,#E8DFD0,#D8CEBB)">
+        <div class="hl-icon">⌾</div>
+      </div>
+      <div class="hl-info">
+        <div class="hl-name">Mubkhar</div>
+        <div class="hl-sub">Incense Burner · Artisan</div>
+      </div>
+    </div>
+    <div class="hl-card reveal d2">
+      <div class="hl-visual" style="background:linear-gradient(135deg,#EAE2D3,#DDD4C2)">
+        <div class="hl-badge">New</div>
+        <div class="hl-icon">◯</div>
+      </div>
+      <div class="hl-info">
+        <div class="hl-name">Round Mirror</div>
+        <div class="hl-sub">Compact · Refined</div>
+      </div>
+    </div>
+    <div class="hl-card reveal d3">
+      <div class="hl-visual" style="background:linear-gradient(135deg,#E5DDD0,#D5C9B5)">
+        <div class="hl-icon">✦</div>
+      </div>
+      <div class="hl-info">
+        <div class="hl-name">Star Leather Charm</div>
+        <div class="hl-sub">Keychain · Personalised</div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <script>
-    // ──────── CURSOR ────────
-    const cursor = document.getElementById('cursor');
-    const ring = document.getElementById('cursorRing');
-    let mx = 0, my = 0, rx = 0, ry = 0;
-    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
-    function animRing() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(animRing); }
-    animRing();
+<!-- EVENT CTA -->
+<section class="event-cta section">
+  <div class="event-cta-inner reveal">
+    <p class="eyebrow" style="color:var(--gold)">Events &amp; Corporate</p>
+    <div class="divider divider-center" style="margin-top:1rem"></div>
+    <h2 class="display-md" style="margin-top:1.5rem; color:var(--white)">Planning an Event or<br>Corporate Experience?</h2>
+    <p class="body-md">Let us bring the engraving atelier to your occasion. We handle everything — from setup to the final engraved piece.</p>
+    <a href="events.html" class="btn btn-gold" style="margin-top:2.5rem">
+      <span>Get a Quote</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
 
-    // ──────── MOBILE NAV ────────
-    function toggleMenu() { document.getElementById('navLinks').classList.toggle('open'); }
-    function closeMenu() { document.getElementById('navLinks').classList.remove('open'); }
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">RTLH</div>
+        <p class="footer-tagline">A premium live engraving atelier. Crafting bespoke moments across the UAE.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Navigation</div>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="events.html">Events &amp; Corporate</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Contact</div>
+        <ul class="footer-links">
+          <li><a href="https://wa.me/971500000000">WhatsApp Us</a></li>
+          <li><a href="https://instagram.com/rtlh.ae" target="_blank">Instagram</a></li>
+          <li><a href="https://tiktok.com/@rtlh.ae" target="_blank">TikTok</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Follow</div>
+        <div class="footer-social">
+          <a href="https://instagram.com/rtlh.ae" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            @rtlh.ae
+          </a>
+          <a href="https://tiktok.com/@rtlh.ae" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+            @rtlh.ae
+          </a>
+          <a href="https://wa.me/971500000000">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            +971 50 000 0000
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 RTLH. All rights reserved.</span>
+      <span class="footer-copy">Crafted in the UAE</span>
+    </div>
+  </div>
+</footer>
 
-    // ──────── PRICING DATA ────────
-    const pricing = {
-      mubkhar: [
-        { min: 1,  price: 110, label: 'Retail · 1–10 pcs' },
-        { min: 10, price: 75,  label: 'Event · 10–20 pcs' },
-        { min: 20, price: 55,  label: 'Bulk · 20–50 pcs' },
-        { min: 50, price: 40,  label: 'Wholesale · 50+ pcs' }
-      ],
-      mirror: [
-        { min: 1,  price: 35, label: 'Retail · 1–10 pcs' },
-        { min: 10, price: 25, label: 'Event · 10–20 pcs' },
-        { min: 20, price: 15, label: 'Bulk · 20–50 pcs' },
-        { min: 50, price: 13, label: 'Wholesale · 50+ pcs' }
-      ],
-      charm: [
-        { min: 1,  price: 35, label: 'Retail · 1–10 pcs' },
-        { min: 10, price: 20, label: 'Event · 10–20 pcs' },
-        { min: 20, price: 15, label: 'Bulk · 20–50 pcs' },
-        { min: 50, price: 10, label: 'Wholesale · 50+ pcs' }
-      ],
-      wallet: [
-        { min: 1,  price: 70, label: 'Retail · 1–10 pcs' },
-        { min: 10, price: 50, label: 'Event · 10–20 pcs' },
-        { min: 20, price: 35, label: 'Bulk · 20–50 pcs' },
-        { min: 50, price: 25, label: 'Wholesale · 50+ pcs' }
-      ]
-    };
-
-    const products = ['mubkhar', 'mirror', 'charm', 'wallet'];
-    const tickThresholds = [0, 10, 20, 50, 100];
-
-    function getTier(product, qty) {
-      if (qty === 0) return { price: pricing[product][0].price, label: '—' };
-      const tiers = pricing[product];
-      for (let i = tiers.length - 1; i >= 0; i--) {
-        if (qty >= tiers[i].min) return tiers[i];
-      }
-      return tiers[0];
-    }
-
-    function updateAll() {
-      let grandTotal = 0;
-      let grandSavings = 0;
-
-      products.forEach(p => {
-        const slider = document.getElementById('sl-' + p);
-        const qty = parseInt(slider.value);
-        const tier = getTier(p, qty);
-        const sub = qty * tier.price;
-        const retailPrice = pricing[p][0].price;
-        const savings = qty > 0 ? qty * retailPrice - sub : 0;
-
-        document.getElementById('qty-' + p).textContent = qty;
-        document.getElementById('ppe-' + p).textContent = tier.price;
-        document.getElementById('sub-' + p).textContent = sub.toLocaleString();
-        document.getElementById('tier-' + p).textContent = qty === 0 ? 'Slide to set quantity' : tier.label;
-
-        // Track fill
-        const pct = (qty / 100) * 100;
-        slider.style.background = qty === 0
-          ? 'var(--surface)'
-          : `linear-gradient(to right, #E8703A ${pct}%, #1C1810 ${pct}%)`;
-
-        // Tick highlights
-        document.querySelectorAll(`[data-prod="${p}"]`).forEach((tick, i) => {
-          tick.classList.toggle('active', qty >= tickThresholds[i] && qty > 0);
-        });
-
-        // Row highlight if active
-        document.getElementById('row-' + p).style.borderColor = qty > 0
-          ? 'rgba(201,169,110,0.35)' : '';
-
-        grandTotal += sub;
-        grandSavings += savings;
-      });
-
-      document.getElementById('grandTotal').innerHTML =
-        grandTotal.toLocaleString() + ' <span class="gt-value-unit">AED</span>';
-      document.getElementById('grandSavings').textContent =
-        grandSavings > 0 ? grandSavings.toLocaleString() + ' AED' : '0 AED';
-    }
-
-    // Init
-    updateAll();
-
-    // ──────── REVEAL OBSERVER ────────
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-    // ──────── PARTICLES ────────
-    function spawnParticle() {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      p.style.left = Math.random() * 100 + 'vw';
-      p.style.bottom = '0';
-      p.style.animationDuration = (6 + Math.random() * 6) + 's';
-      p.style.animationDelay = (Math.random() * 4) + 's';
-      p.style.opacity = '0';
-      document.body.appendChild(p);
-      setTimeout(() => p.remove(), 14000);
-    }
-    setInterval(spawnParticle, 2000);
-  </script>
+<script src="main.js"></script>
 </body>
 </html>
