@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTLH — Engraving Atelier</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--sand:#F5F0E8;--ivory:#FAF7F2;--cream:#EDE8DF;--charcoal:#1C1A18;--warm-gray:#6B6560;--champagne:#C9A96E;--champagne-light:#E8D5A3;--orange-glow:#D4784A;--border:#E2DAD0;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--ivory);color:var(--charcoal);overflow-x:hidden;font-size:15px}
+h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:400}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 40px;display:flex;align-items:center;justify-content:space-between;background:rgba(250,247,242,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,169,110,0.15)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;letter-spacing:0.15em;color:var(--charcoal);cursor:pointer}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--warm-gray);cursor:pointer;text-decoration:none;transition:color 0.3s}
+.nav-links a:hover{color:var(--champagne)}
+.nav-cta{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;padding:10px 24px;border:1px solid var(--champagne);color:var(--champagne);cursor:pointer;transition:all 0.3s;background:transparent}
+.nav-cta:hover{background:var(--champagne);color:white}
+.nav-mobile-btn{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px}
+.nav-mobile-btn span{display:block;width:22px;height:1px;background:var(--charcoal);transition:all 0.3s}
+.cart-icon{position:relative;cursor:pointer}
+.cart-badge{position:absolute;top:-6px;right:-8px;background:var(--orange-glow);color:white;border-radius:50%;width:16px;height:16px;font-size:10px;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif}
+
+/* PAGES */
+.page{display:none;min-height:100vh;padding-top:72px}
+.page.active{display:block}
+
+/* HOME */
+/* HERO */
+.hero{height:100vh;min-height:600px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--sand);margin-top:-72px;padding-top:72px}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#F5F0E8 0%,#EDE8DF 40%,#E4DDD3 100%)}
+.hero-pattern{position:absolute;inset:0;opacity:0.04;background-image:repeating-linear-gradient(45deg,var(--charcoal) 0,var(--charcoal) 1px,transparent 0,transparent 50%);background-size:20px 20px}
+.hero-content{position:relative;text-align:center;max-width:700px;padding:0 24px;animation:fadeUp 1.2s ease both}
+.hero-eyebrow{font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:var(--champagne);margin-bottom:32px;font-family:'DM Sans',sans-serif}
+.hero-title{font-size:clamp(52px,9vw,96px);line-height:0.95;color:var(--charcoal);margin-bottom:28px;font-weight:300}
+.hero-title em{font-style:italic;color:var(--champagne)}
+.hero-subtitle{font-size:16px;color:var(--warm-gray);line-height:1.7;max-width:420px;margin:0 auto 48px;font-weight:300}
+.hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-primary{padding:16px 40px;background:var(--charcoal);color:white;font-size:12px;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;border:none;transition:all 0.3s;font-family:'DM Sans',sans-serif}
+.btn-primary:hover{background:var(--champagne)}
+.btn-ghost{padding:16px 40px;background:transparent;color:var(--charcoal);font-size:12px;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);transition:all 0.3s;font-family:'DM Sans',sans-serif}
+.btn-ghost:hover{border-color:var(--champagne);color:var(--champagne)}
+.hero-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0.5}
+.hero-scroll span{font-size:10px;letter-spacing:0.2em;text-transform:uppercase}
+.scroll-line{width:1px;height:48px;background:var(--charcoal);animation:scrollPulse 2s ease-in-out infinite}
+
+/* SECTIONS */
+.section{padding:100px 40px}
+.section-sm{padding:60px 40px}
+.container{max-width:1100px;margin:0 auto}
+.section-eyebrow{font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--champagne);margin-bottom:20px}
+.section-title{font-size:clamp(36px,5vw,60px);line-height:1.1;color:var(--charcoal);margin-bottom:24px;font-weight:300}
+.section-body{font-size:15px;color:var(--warm-gray);line-height:1.8;max-width:520px;font-weight:300}
+
+/* BRAND STORY */
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.story-visual{background:var(--cream);aspect-ratio:4/5;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.story-visual-inner{text-align:center;padding:40px}
+.story-glyph{font-family:'Cormorant Garamond',serif;font-size:120px;color:var(--champagne);opacity:0.3;line-height:1}
+.story-label{font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:var(--warm-gray);margin-top:16px}
+.story-quote{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;line-height:1.5;color:var(--charcoal);margin:32px 0;font-weight:300}
+.divider{width:48px;height:1px;background:var(--champagne);margin:32px 0}
+
+/* EVENTS */
+.events-bg{background:var(--charcoal)}
+.events-bg .section-eyebrow{color:var(--champagne)}
+.events-bg .section-title{color:white}
+.events-bg .section-body{color:rgba(255,255,255,0.6)}
+.events-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:60px}
+.event-card{background:var(--cream);padding:48px 36px;position:relative;overflow:hidden;cursor:pointer;transition:all 0.4s}
+.event-card:hover{background:var(--champagne-light)}
+.event-card-num{font-family:'Cormorant Garamond',serif;font-size:64px;color:var(--champagne);opacity:0.3;font-weight:300;line-height:1;margin-bottom:24px}
+.event-card-title{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--charcoal);margin-bottom:12px;font-weight:400}
+.event-card-desc{font-size:13px;color:var(--warm-gray);line-height:1.7;font-weight:300}
+.event-card-arrow{position:absolute;bottom:32px;right:32px;font-size:20px;color:var(--champagne);opacity:0;transition:opacity 0.3s}
+.event-card:hover .event-card-arrow{opacity:1}
+
+/* PRODUCTS */
+.products-scroll{display:flex;gap:24px;overflow-x:auto;padding-bottom:24px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.products-scroll::-webkit-scrollbar{height:1px}
+.products-scroll::-webkit-scrollbar-track{background:var(--border)}
+.products-scroll::-webkit-scrollbar-thumb{background:var(--champagne)}
+.product-card{min-width:300px;scroll-snap-align:start;cursor:pointer;transition:transform 0.3s}
+.product-card:hover{transform:translateY(-4px)}
+.product-img{background:var(--cream);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;margin-bottom:20px;position:relative;overflow:hidden}
+.product-img-inner{text-align:center}
+.product-icon{font-size:64px;color:var(--champagne-light)}
+.product-badge{position:absolute;top:16px;left:16px;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;padding:6px 12px;background:var(--charcoal);color:white}
+.product-name{font-family:'Cormorant Garamond',serif;font-size:22px;margin-bottom:6px;font-weight:400}
+.product-price{font-size:14px;color:var(--champagne);letter-spacing:0.05em}
+.product-desc{font-size:12px;color:var(--warm-gray);margin-top:8px;line-height:1.6}
+
+/* COLLECTIONS */
+.collections-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:48px}
+.collection-card{background:var(--cream);aspect-ratio:1;display:flex;flex-direction:column;justify-content:flex-end;padding:32px;cursor:pointer;transition:all 0.4s;position:relative;overflow:hidden}
+.collection-card:hover{background:var(--sand)}
+.collection-glyph{position:absolute;top:24px;left:24px;font-family:'Cormorant Garamond',serif;font-size:80px;color:var(--champagne);opacity:0.15;font-weight:300}
+.collection-name{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--charcoal);margin-bottom:6px;position:relative}
+.collection-count{font-size:11px;letter-spacing:0.15em;color:var(--warm-gray);text-transform:uppercase;position:relative}
+
+/* CRAFT */
+.craft-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-top:60px}
+.craft-item{text-align:center}
+.craft-num{font-family:'Cormorant Garamond',serif;font-size:48px;color:var(--champagne);font-weight:300;margin-bottom:16px}
+.craft-title{font-family:'Cormorant Garamond',serif;font-size:20px;margin-bottom:10px;font-weight:400}
+.craft-text{font-size:13px;color:var(--warm-gray);line-height:1.7;font-weight:300}
+
+/* FOOTER */
+footer{background:var(--charcoal);color:white;padding:80px 40px 40px}
+.footer-grid{display:grid;grid-template-columns:1fr 2fr;gap:80px;margin-bottom:60px}
+.footer-brand{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;margin-bottom:16px}
+.footer-tagline{font-size:13px;color:rgba(255,255,255,0.4);line-height:1.7;max-width:240px}
+.footer-links{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.footer-col-title{font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:var(--champagne);margin-bottom:20px}
+.footer-col a{display:block;font-size:13px;color:rgba(255,255,255,0.5);text-decoration:none;margin-bottom:12px;cursor:pointer;transition:color 0.3s}
+.footer-col a:hover{color:white}
+.footer-bottom{border-top:1px solid rgba(255,255,255,0.08);padding-top:32px;display:flex;justify-content:space-between;align-items:center}
+.footer-copy{font-size:12px;color:rgba(255,255,255,0.3)}
+.footer-socials{display:flex;gap:20px}
+.footer-socials a{font-size:12px;color:rgba(255,255,255,0.3);text-decoration:none;cursor:pointer;transition:color 0.3s}
+.footer-socials a:hover{color:var(--champagne)}
+.whatsapp-float{position:fixed;bottom:24px;right:24px;z-index:200;background:#25D366;color:white;border:none;padding:14px 20px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:0.05em;box-shadow:0 4px 20px rgba(37,211,102,0.3);transition:all 0.3s;border-radius:28px;display:flex;align-items:center;gap:8px}
+.whatsapp-float:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(37,211,102,0.4)}
+
+/* PRODUCT PAGE */
+.product-page-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:calc(100vh - 72px)}
+.product-gallery{position:sticky;top:72px;height:calc(100vh - 72px);background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.gallery-main{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.gallery-img{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:100px;color:var(--champagne-light);transition:opacity 0.5s}
+.gallery-dots{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.gallery-dot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:all 0.3s}
+.gallery-dot.active{background:var(--champagne);width:20px;border-radius:3px}
+.product-info-panel{padding:60px;overflow-y:auto;background:var(--ivory)}
+.product-breadcrumb{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--warm-gray);margin-bottom:32px}
+.product-info-name{font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1.1;margin-bottom:12px;font-weight:300}
+.product-info-price{font-size:28px;color:var(--champagne);font-family:'Cormorant Garamond',serif;margin-bottom:24px}
+.product-info-desc{font-size:14px;color:var(--warm-gray);line-height:1.8;margin-bottom:40px;font-weight:300}
+
+/* CUSTOMIZATION */
+.custom-section{margin-bottom:32px}
+.custom-label{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray);margin-bottom:14px;display:block}
+.custom-options{display:flex;gap:10px;flex-wrap:wrap}
+.custom-option{padding:12px 20px;border:1px solid var(--border);font-size:13px;cursor:pointer;transition:all 0.3s;background:transparent;font-family:'DM Sans',sans-serif;color:var(--charcoal)}
+.custom-option.active{border-color:var(--charcoal);background:var(--charcoal);color:white}
+.custom-option.color-opt{display:flex;align-items:center;gap:8px}
+.color-dot{width:10px;height:10px;border-radius:50%}
+.engraving-input{width:100%;padding:14px 16px;border:1px solid var(--border);background:white;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--charcoal);outline:none;transition:border-color 0.3s;margin-top:10px}
+.engraving-input:focus{border-color:var(--champagne)}
+.stamp-input{width:80px;padding:14px 16px;border:1px solid var(--border);background:white;font-size:20px;text-align:center;font-family:'Cormorant Garamond',serif;letter-spacing:0.2em;outline:none;transition:border-color 0.3s;margin-top:10px}
+.stamp-input:focus{border-color:var(--champagne)}
+.price-summary{background:var(--cream);padding:24px;margin-bottom:24px}
+.price-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;color:var(--warm-gray)}
+.price-total{display:flex;justify-content:space-between;font-family:'Cormorant Garamond',serif;font-size:24px;padding-top:12px;border-top:1px solid var(--border);margin-top:8px}
+.add-to-cart-btn{width:100%;padding:20px;background:var(--charcoal);color:white;border:none;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.3s;margin-bottom:12px}
+.add-to-cart-btn:hover{background:var(--champagne)}
+.whatsapp-btn{width:100%;padding:16px;background:transparent;color:var(--charcoal);border:1px solid var(--border);font-size:12px;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:8px}
+.whatsapp-btn:hover{border-color:#25D366;color:#25D366}
+
+/* CART PAGE */
+.cart-layout{display:grid;grid-template-columns:1fr 380px;gap:60px;align-items:start}
+.cart-empty{text-align:center;padding:80px 40px}
+.cart-empty-title{font-family:'Cormorant Garamond',serif;font-size:40px;margin-bottom:16px;font-weight:300}
+.cart-item{display:grid;grid-template-columns:100px 1fr auto;gap:24px;padding:32px 0;border-bottom:1px solid var(--border);align-items:center}
+.cart-item-img{background:var(--cream);aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--champagne-light)}
+.cart-item-name{font-family:'Cormorant Garamond',serif;font-size:20px;margin-bottom:6px}
+.cart-item-custom{font-size:12px;color:var(--warm-gray);margin-bottom:12px;line-height:1.6}
+.qty-control{display:flex;align-items:center;gap:12px;margin-top:8px}
+.qty-btn{width:28px;height:28px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+.qty-btn:hover{border-color:var(--charcoal)}
+.qty-display{font-size:15px;min-width:24px;text-align:center}
+.cart-item-price{font-family:'Cormorant Garamond',serif;font-size:22px;text-align:right}
+.cart-remove{font-size:11px;color:var(--warm-gray);cursor:pointer;text-decoration:underline;margin-top:8px;display:block;text-align:right}
+.order-summary{background:var(--cream);padding:40px;position:sticky;top:100px}
+.order-summary-title{font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:32px;font-weight:400}
+.summary-row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:14px;color:var(--warm-gray)}
+.summary-divider{height:1px;background:var(--border);margin:20px 0}
+.summary-total{display:flex;justify-content:space-between;font-family:'Cormorant Garamond',serif;font-size:26px}
+.promo-form{margin-top:24px;display:flex;gap:8px}
+.promo-input{flex:1;padding:12px 16px;border:1px solid var(--border);background:white;font-size:13px;font-family:'DM Sans',sans-serif;outline:none}
+.promo-input:focus{border-color:var(--champagne)}
+.promo-btn{padding:12px 20px;background:var(--charcoal);color:white;border:none;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:0.1em}
+.promo-msg{font-size:12px;margin-top:8px}
+.promo-msg.success{color:green}
+.promo-msg.error{color:var(--orange-glow)}
+.checkout-btn{width:100%;padding:18px;background:var(--charcoal);color:white;border:none;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:24px;transition:all 0.3s}
+.checkout-btn:hover{background:var(--champagne)}
+
+/* CHECKOUT */
+.checkout-layout{display:grid;grid-template-columns:1fr 380px;gap:60px;align-items:start}
+.checkout-step{margin-bottom:48px}
+.checkout-step-title{font-family:'Cormorant Garamond',serif;font-size:28px;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--warm-gray);display:block;margin-bottom:8px}
+.form-input{width:100%;padding:14px 16px;border:1px solid var(--border);background:white;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--charcoal);outline:none;transition:border-color 0.3s;-webkit-appearance:none}
+.form-input:focus{border-color:var(--champagne)}
+.form-select{width:100%;padding:14px 16px;border:1px solid var(--border);background:white;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--charcoal);outline:none;-webkit-appearance:none;cursor:pointer}
+.shipping-badge{background:var(--cream);padding:16px;display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:14px}
+.pay-btn{width:100%;padding:20px;background:var(--charcoal);color:white;border:none;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.3s;margin-top:24px}
+.pay-btn:hover{background:var(--champagne)}
+.secure-note{text-align:center;font-size:11px;color:var(--warm-gray);margin-top:12px;letter-spacing:0.05em}
+
+/* EVENTS PAGE */
+.events-hero{height:70vh;background:var(--charcoal);display:flex;align-items:flex-end;padding:80px 60px;position:relative;overflow:hidden}
+.events-hero-pattern{position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(201,169,110,0.05) 0,rgba(201,169,110,0.05) 1px,transparent 0,transparent 40px);background-size:40px 40px}
+.events-hero-content{position:relative;max-width:640px}
+.events-hero-eyebrow{font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--champagne);margin-bottom:20px}
+.events-hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,7vw,80px);color:white;line-height:1;font-weight:300;margin-bottom:24px}
+.events-hero-sub{font-size:15px;color:rgba(255,255,255,0.5);font-weight:300;line-height:1.7}
+.event-types-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:2px}
+.event-type{background:var(--cream);padding:48px 40px;transition:all 0.4s}
+.event-type:hover{background:var(--champagne-light)}
+.event-type-icon{font-size:32px;margin-bottom:24px}
+.event-type-title{font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:14px}
+.event-type-desc{font-size:13px;color:var(--warm-gray);line-height:1.8;font-weight:300}
+.events-process{background:var(--sand);padding:100px 60px}
+.process-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-top:60px;position:relative}
+.process-step{text-align:center}
+.process-num{font-family:'Cormorant Garamond',serif;font-size:56px;color:var(--champagne);font-weight:300;margin-bottom:20px}
+.process-title{font-family:'Cormorant Garamond',serif;font-size:20px;margin-bottom:12px}
+.process-text{font-size:13px;color:var(--warm-gray);line-height:1.7;font-weight:300}
+.inquiry-section{padding:100px 60px;background:var(--ivory)}
+.inquiry-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.inquiry-info-eyebrow{font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--champagne);margin-bottom:20px}
+.inquiry-info-title{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,5vw,56px);line-height:1.1;margin-bottom:24px;font-weight:300}
+.inquiry-info-body{font-size:14px;color:var(--warm-gray);line-height:1.8;margin-bottom:40px;font-weight:300}
+.inquiry-highlight{padding:24px;border-left:2px solid var(--champagne);margin:32px 0}
+.inquiry-highlight-title{font-family:'Cormorant Garamond',serif;font-size:18px;margin-bottom:8px}
+.inquiry-highlight-text{font-size:13px;color:var(--warm-gray);font-weight:300}
+.inquiry-form-wrap{background:white;padding:48px;border:1px solid var(--border)}
+.inquiry-form-title{font-family:'Cormorant Garamond',serif;font-size:28px;margin-bottom:32px}
+.submit-btn{width:100%;padding:18px;background:var(--charcoal);color:white;border:none;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:8px;transition:all 0.3s}
+.submit-btn:hover{background:var(--champagne)}
+.form-textarea{width:100%;padding:14px 16px;border:1px solid var(--border);background:white;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--charcoal);outline:none;resize:vertical;min-height:100px;transition:border-color 0.3s}
+.form-textarea:focus{border-color:var(--champagne)}
+.wa-cta-bar{background:var(--charcoal);padding:60px;text-align:center}
+.wa-cta-title{font-family:'Cormorant Garamond',serif;font-size:36px;color:white;margin-bottom:16px;font-weight:300}
+.wa-cta-sub{font-size:14px;color:rgba(255,255,255,0.5);margin-bottom:32px}
+.wa-btn-large{display:inline-flex;align-items:center;gap:12px;padding:18px 48px;background:#25D366;color:white;border:none;font-size:13px;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.3s}
+.wa-btn-large:hover{background:#128C7E}
+
+/* SUCCESS */
+.success-page{min-height:80vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px 40px}
+.success-icon{font-size:64px;color:var(--champagne);margin-bottom:32px}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:52px;margin-bottom:16px;font-weight:300}
+.success-sub{font-size:16px;color:var(--warm-gray);line-height:1.7;max-width:440px;margin:0 auto 48px;font-weight:300}
+.order-box{background:var(--cream);padding:32px;max-width:440px;margin:0 auto 40px;text-align:left}
+.order-box-title{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--champagne);margin-bottom:20px}
+.order-box-row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px;color:var(--warm-gray)}
+.order-box-id{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--charcoal)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scrollPulse{0%,100%{opacity:1;transform:scaleY(1)}50%{opacity:0.3;transform:scaleY(0.5)}}
+.fade-in{animation:fadeUp 0.8s ease both}
+
+/* MOBILE */
+@media(max-width:768px){
+nav{padding:16px 20px}
+.nav-links,.nav-cta{display:none}
+.nav-mobile-btn{display:flex}
+.hero-title{font-size:52px}
+.section{padding:60px 20px}
+.section-sm{padding:40px 20px}
+.story-grid{grid-template-columns:1fr}
+.events-grid{grid-template-columns:1fr}
+.events-grid .event-card:not(:first-child){display:none}
+.collections-grid{grid-template-columns:1fr 1fr}
+.craft-grid{grid-template-columns:1fr 1fr}
+.footer-grid{grid-template-columns:1fr}
+.footer-links{grid-template-columns:1fr 1fr}
+.product-page-grid{grid-template-columns:1fr;grid-template-rows:50vh auto}
+.product-gallery{position:relative;top:0;height:50vh}
+.product-info-panel{padding:32px 20px;padding-bottom:100px}
+.cart-layout{grid-template-columns:1fr}
+.checkout-layout{grid-template-columns:1fr}
+.form-row{grid-template-columns:1fr}
+.events-hero{height:50vh;padding:40px 24px}
+.event-types-grid{grid-template-columns:1fr}
+.inquiry-grid{grid-template-columns:1fr}
+.inquiry-section{padding:60px 20px}
+.events-process{padding:60px 20px}
+.process-steps{grid-template-columns:1fr 1fr}
+.inquiry-form-wrap{padding:28px 20px}
+.footer-bottom{flex-direction:column;gap:16px;text-align:center}
+.sticky-cart{position:fixed;bottom:0;left:0;right:0;padding:16px 20px;background:white;border-top:1px solid var(--border);z-index:90;display:flex;gap:12px}
+.sticky-cart .add-to-cart-btn{margin-bottom:0;flex:1}
+}
+@media(min-width:769px){.sticky-cart{display:none!important}}
+
+/* MOBILE NAV OVERLAY */
+.mobile-nav{position:fixed;inset:0;background:var(--ivory);z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;gap:32px}
+.mobile-nav.open{display:flex}
+.mobile-nav a{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;color:var(--charcoal);cursor:pointer;text-decoration:none;transition:color 0.3s}
+.mobile-nav a:hover{color:var(--champagne)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="nav-logo" onclick="goPage('home')">RTLH</div>
+  <ul class="nav-links">
+    <li><a onclick="goPage('events')">Live Events</a></li>
+    <li><a onclick="goPage('store')">Collections</a></li>
+    <li><a onclick="goPage('home')">Atelier</a></li>
+    <li><a onclick="goPage('home')">About</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:20px">
+    <div class="cart-icon" onclick="goPage('cart')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <div class="cart-badge" id="cart-badge">0</div>
+    </div>
+    <button class="nav-cta" onclick="goPage('events')">Book Experience</button>
+    <div class="nav-mobile-btn" onclick="toggleMobileNav()"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobile-nav">
+  <a onclick="goPage('home');toggleMobileNav()">Home</a>
+  <a onclick="goPage('events');toggleMobileNav()">Live Events</a>
+  <a onclick="goPage('store');toggleMobileNav()">Collections</a>
+  <a onclick="goPage('cart');toggleMobileNav()">Cart</a>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-pattern"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Premium Engraving Atelier — UAE</div>
+      <h1 class="hero-title">Crafted<br>in the<br><em>Moment.</em></h1>
+      <p class="hero-subtitle">Live engraving experiences that transform events into lasting memories. Bespoke. Precise. Unforgettable.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="goPage('events')">Experience Live Engraving</button>
+        <button class="btn-ghost" onclick="goPage('store')">Explore Collections</button>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- BRAND STORY -->
+  <section class="section" style="background:var(--ivory)">
+    <div class="container">
+      <div class="story-grid">
+        <div class="story-visual">
+          <div class="story-visual-inner">
+            <div class="story-glyph">ر</div>
+            <div class="story-label">Retlah · رتله</div>
+          </div>
+        </div>
+        <div class="fade-in">
+          <div class="section-eyebrow">Our Story</div>
+          <h2 class="section-title">Where craft meets<br><em>presence.</em></h2>
+          <div class="divider"></div>
+          <p class="section-body">RTLH is not a store. It is an atelier — a living practice of precision and personalization, born in the UAE to serve those who understand that a gift is not an object, but an emotion made permanent.</p>
+          <div class="story-quote">"Every mark tells a story.<br>Every piece holds a moment."</div>
+          <p class="section-body">We bring the art of engraving to life in real time — at weddings, corporate gatherings, and luxury events — so that each guest leaves not with a product, but with a memory carved in gold.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE EVENTS -->
+  <section style="background:var(--charcoal);padding:100px 40px" class="events-bg">
+    <div class="container">
+      <div class="section-eyebrow">Live Experiences</div>
+      <h2 class="section-title" style="color:white">The art of engraving,<br><em style="color:var(--champagne)">live before your guests.</em></h2>
+      <p class="section-body" style="color:rgba(255,255,255,0.5)">Watch as your name, message, or monogram is engraved in real time. A performance of precision that becomes a personal treasure.</p>
+    </div>
+    <div class="events-grid container" style="margin-top:60px;gap:2px;display:grid;grid-template-columns:repeat(3,1fr)">
+      <div class="event-card">
+        <div class="event-card-num">01</div>
+        <div class="event-card-title">Wedding Personalization</div>
+        <div class="event-card-desc">Live engraving stations for the couple's guests. Each piece personalized with names, dates, or messages in the language of your choice.</div>
+        <div class="event-card-arrow">→</div>
+      </div>
+      <div class="event-card">
+        <div class="event-card-num">02</div>
+        <div class="event-card-title">Corporate Activations</div>
+        <div class="event-card-desc">Premium branded gifting experiences for product launches, conferences, and executive gatherings. Elevate your corporate identity.</div>
+        <div class="event-card-arrow">→</div>
+      </div>
+      <div class="event-card">
+        <div class="event-card-num">03</div>
+        <div class="event-card-title">Luxury Gatherings</div>
+        <div class="event-card-desc">Private dinners, national day celebrations, and curated gatherings where the craft of engraving becomes the centerpiece experience.</div>
+        <div class="event-card-arrow">→</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:60px">
+      <button class="btn-ghost" style="border-color:rgba(255,255,255,0.2);color:white" onclick="goPage('events')">Inquire About Your Event →</button>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="section" style="background:var(--ivory)">
+    <div class="container">
+      <div class="section-eyebrow">Signature Pieces</div>
+      <h2 class="section-title">Bespoke objects,<br><em>crafted to last.</em></h2>
+    </div>
+    <div class="products-scroll container" style="margin-top:48px" id="products-scroll-home"></div>
+  </section>
+
+  <!-- COLLECTIONS -->
+  <section class="section-sm" style="background:var(--sand)">
+    <div class="container">
+      <div class="section-eyebrow">Collections</div>
+      <h2 class="section-title">Curated worlds<br>of <em>refinement.</em></h2>
+      <div class="collections-grid">
+        <div class="collection-card" onclick="goPage('store')">
+          <div class="collection-glyph">I</div>
+          <div class="collection-name">Leather Goods</div>
+          <div class="collection-count">8 pieces</div>
+        </div>
+        <div class="collection-card" onclick="goPage('store')">
+          <div class="collection-glyph">II</div>
+          <div class="collection-name">Signature Collection</div>
+          <div class="collection-count">12 pieces</div>
+        </div>
+        <div class="collection-card" onclick="goPage('store')">
+          <div class="collection-glyph">III</div>
+          <div class="collection-name">Accessories</div>
+          <div class="collection-count">6 pieces</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CRAFTSMANSHIP -->
+  <section class="section" style="background:var(--ivory)">
+    <div class="container">
+      <div class="section-eyebrow">The Craft</div>
+      <h2 class="section-title">Precision in<br><em>every detail.</em></h2>
+      <div class="craft-grid">
+        <div class="craft-item">
+          <div class="craft-num">01</div>
+          <div class="craft-title">Materials</div>
+          <div class="craft-text">Full-grain leather, brushed metals, and natural stones. Only materials worthy of permanence.</div>
+        </div>
+        <div class="craft-item">
+          <div class="craft-num">02</div>
+          <div class="craft-title">Precision</div>
+          <div class="craft-text">Laser-precise engraving technology guided by an artisan's eye for detail and proportion.</div>
+        </div>
+        <div class="craft-item">
+          <div class="craft-num">03</div>
+          <div class="craft-title">Process</div>
+          <div class="craft-text">Each piece is designed, proofed, and crafted individually. Never mass-produced. Always intentional.</div>
+        </div>
+        <div class="craft-item">
+          <div class="craft-num">04</div>
+          <div class="craft-title">Ceremony</div>
+          <div class="craft-text">The live engraving experience transforms the act of gifting into a ceremony of connection and memory.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid container">
+      <div>
+        <div class="footer-brand">RTLH</div>
+        <div class="footer-tagline">Premium Engraving Atelier<br>United Arab Emirates</div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <div class="footer-col-title">Explore</div>
+          <a onclick="goPage('home')">Home</a>
+          <a onclick="goPage('events')">Live Events</a>
+          <a onclick="goPage('store')">Collections</a>
+          <a onclick="goPage('cart')">Cart</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Services</div>
+          <a>Weddings</a>
+          <a>Corporate</a>
+          <a>Private Events</a>
+          <a>Bespoke Orders</a>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Contact</div>
+          <a>WhatsApp</a>
+          <a>Instagram</a>
+          <a>Email</a>
+          <a>UAE · Dubai</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom container">
+      <div class="footer-copy">© 2025 RTLH. All rights reserved.</div>
+      <div class="footer-socials">
+        <a>Instagram</a>
+        <a>TikTok</a>
+        <a>LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- LIVE EVENTS PAGE -->
+<div class="page" id="page-events">
+  <div class="events-hero">
+    <div class="events-hero-pattern"></div>
+    <div class="events-hero-content">
+      <div class="events-hero-eyebrow">Live Engraving Experiences</div>
+      <h1 class="events-hero-title">An art performed<br>for your<br><em style="color:var(--champagne)">guests.</em></h1>
+      <p class="events-hero-sub">We bring a live engraving atelier to your event. Guests watch as their personalized piece is crafted in real time — an experience as memorable as the occasion itself.</p>
+    </div>
+  </div>
+
+  <!-- Event Types -->
+  <div class="event-types-grid">
+    <div class="event-type">
+      <div class="event-type-icon">💍</div>
+      <div class="event-type-title">Weddings &amp; Engagements</div>
+      <div class="event-type-desc">Gift your guests a keepsake engraved live on the day. Names, dates, and love languages crafted in the moment they will cherish forever. We accommodate Arabic and English engraving.</div>
+    </div>
+    <div class="event-type">
+      <div class="event-type-icon">🏛</div>
+      <div class="event-type-title">Corporate Activations</div>
+      <div class="event-type-desc">Elevate your brand presence with a live engraving station. Product launches, executive retreats, and VIP gifting transformed into immersive, personalized brand experiences.</div>
+    </div>
+    <div class="event-type">
+      <div class="event-type-icon">✦</div>
+      <div class="event-type-title">Luxury &amp; Private Gatherings</div>
+      <div class="event-type-desc">National Day celebrations, private dinners, and exclusive soirees. Live engraving brings an intimate, artisanal energy to any curated gathering.</div>
+    </div>
+  </div>
+
+  <!-- Process -->
+  <div class="events-process">
+    <div style="text-align:center;max-width:540px;margin:0 auto 60px">
+      <div class="section-eyebrow" style="text-align:center">How It Works</div>
+      <h2 class="section-title" style="text-align:center">Simple to book.<br><em>Extraordinary to experience.</em></h2>
+    </div>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="process-num">I</div>
+        <div class="process-title">Inquiry</div>
+        <div class="process-text">Share your event details with us. Date, location, guest count, and vision.</div>
+      </div>
+      <div class="process-step">
+        <div class="process-num">II</div>
+        <div class="process-title">Curation</div>
+        <div class="process-text">We curate the perfect collection of engravable pieces for your guests.</div>
+      </div>
+      <div class="process-step">
+        <div class="process-num">III</div>
+        <div class="process-title">Setup</div>
+        <div class="process-text">Our artisans arrive and set up an elegant station within your venue.</div>
+      </div>
+      <div class="process-step">
+        <div class="process-num">IV</div>
+        <div class="process-title">Experience</div>
+        <div class="process-text">Guests receive their personalized, engraved piece — crafted live before them.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inquiry Section -->
+  <div class="inquiry-section">
+    <div class="inquiry-grid container">
+      <div>
+        <div class="inquiry-info-eyebrow">Make an Inquiry</div>
+        <h2 class="inquiry-info-title">Let's craft something <em>extraordinary</em> together.</h2>
+        <p class="inquiry-info-body">Whether you're planning an intimate gathering or a large-scale corporate event, we design a live engraving experience that feels native to your occasion. Tell us about your vision.</p>
+        <div class="inquiry-highlight">
+          <div class="inquiry-highlight-title">Prefer WhatsApp?</div>
+          <div class="inquiry-highlight-text">Message us directly for faster response and a more personal conversation about your event.</div>
+        </div>
+        <button class="wa-btn-large" onclick="openWhatsApp('I am interested in booking a live engraving experience for my event. Please share more details.')">
+          <span>💬</span> Chat on WhatsApp
+        </button>
+        <div style="margin-top:40px">
+          <div class="inquiry-highlight-title" style="font-family:'Cormorant Garamond',serif;font-size:18px;margin-bottom:16px">Past Events</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="background:var(--cream);padding:20px;text-align:center">
+              <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--champagne)">200+</div>
+              <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--warm-gray);margin-top:4px">Events</div>
+            </div>
+            <div style="background:var(--cream);padding:20px;text-align:center">
+              <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--champagne)">15K+</div>
+              <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--warm-gray);margin-top:4px">Guests Served</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="inquiry-form-wrap">
+        <div class="inquiry-form-title">Event Inquiry</div>
+        <div class="form-group"><label class="form-label">Your Name *</label><input class="form-input" type="text" placeholder="Khalid Al Mansouri"></div>
+        <div class="form-group"><label class="form-label">Company / Event Name *</label><input class="form-input" type="text" placeholder="Al Noor Wedding"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Event Date *</label><input class="form-input" type="date"></div>
+          <div class="form-group"><label class="form-label">Guest Count *</label><input class="form-input" type="number" placeholder="150"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Location / Emirate *</label>
+          <select class="form-input form-select">
+            <option>Dubai</option><option>Abu Dhabi</option><option>Sharjah</option><option>Ras Al Khaimah</option><option>Fujairah</option><option>Ajman</option><option>Umm Al Quwain</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Event Notes</label><textarea class="form-textarea" placeholder="Tell us about your vision, theme, or any special requirements..."></textarea></div>
+        <button class="submit-btn" onclick="alert('Thank you for your inquiry. Our team will contact you within 24 hours.')">Submit Inquiry</button>
+        <div class="secure-note" style="margin-top:12px">We respond within 24 hours · All inquiries are confidential</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wa-cta-bar">
+    <div class="wa-cta-title">Ready to elevate your event?</div>
+    <div class="wa-cta-sub">Speak directly with our atelier team on WhatsApp</div>
+    <button class="wa-btn-large" onclick="openWhatsApp('Hello RTLH, I would like to inquire about a live engraving experience.')">💬 &nbsp;Message Us Now</button>
+  </div>
+
+  <footer style="background:var(--charcoal);color:white;padding:40px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:24px">RTLH</div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap">
+        <a style="color:rgba(255,255,255,0.4);font-size:12px;cursor:pointer" onclick="goPage('home')">Home</a>
+        <a style="color:rgba(255,255,255,0.4);font-size:12px;cursor:pointer" onclick="goPage('store')">Collections</a>
+        <a style="color:rgba(255,255,255,0.4);font-size:12px;cursor:pointer" onclick="goPage('cart')">Cart</a>
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.3)">© 2025 RTLH</div>
+    </div>
+  </footer>
+</div>
+
+<!-- STORE PAGE -->
+<div class="page" id="page-store">
+  <div style="padding:60px 40px;background:var(--sand);text-align:center">
+    <div class="section-eyebrow">Collections</div>
+    <h1 class="section-title">Bespoke objects of <em>distinction.</em></h1>
+    <p class="section-body" style="margin:0 auto">Each piece is crafted with intention and designed to carry your personal mark.</p>
+  </div>
+  <!-- Filter -->
+  <div style="padding:32px 40px;background:var(--ivory);border-bottom:1px solid var(--border);display:flex;gap:16px;flex-wrap:wrap">
+    <button class="custom-option active" id="filter-all" onclick="filterProducts('all')">All</button>
+    <button class="custom-option" id="filter-leather" onclick="filterProducts('leather')">Leather Goods</button>
+    <button class="custom-option" id="filter-signature" onclick="filterProducts('signature')">Signature</button>
+    <button class="custom-option" id="filter-accessories" onclick="filterProducts('accessories')">Accessories</button>
+  </div>
+  <div style="padding:60px 40px;background:var(--ivory)">
+    <div id="store-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:40px;max-width:1100px;margin:0 auto"></div>
+  </div>
+</div>
+
+<!-- PRODUCT PAGE -->
+<div class="page" id="page-product">
+  <div class="product-page-grid">
+    <div class="product-gallery">
+      <div class="gallery-main">
+        <div class="gallery-img" id="gallery-main-img">🖊️</div>
+        <div class="gallery-dots" id="gallery-dots"></div>
+      </div>
+    </div>
+    <div class="product-info-panel" id="product-info-panel">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+  <div class="sticky-cart" id="sticky-cart-bar">
+    <button class="add-to-cart-btn" id="sticky-add-btn">Add to Cart</button>
+  </div>
+</div>
+
+<!-- CART PAGE -->
+<div class="page" id="page-cart">
+  <div style="padding:60px 40px 20px;background:var(--ivory)">
+    <div class="container">
+      <div class="section-eyebrow">Your Selection</div>
+      <h1 class="section-title">Your <em>cart.</em></h1>
+    </div>
+  </div>
+  <div class="section-sm" style="background:var(--ivory)">
+    <div class="container" id="cart-content"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div class="page" id="page-checkout">
+  <div style="padding:60px 40px 20px;background:var(--ivory)">
+    <div class="container">
+      <div class="section-eyebrow">Secure Checkout</div>
+      <h1 class="section-title">Almost <em>there.</em></h1>
+    </div>
+  </div>
+  <div class="section-sm" style="background:var(--ivory)">
+    <div class="checkout-layout container">
+      <div>
+        <div class="checkout-step">
+          <div class="checkout-step-title">Customer Information</div>
+          <div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" id="co-name" placeholder="Khalid Al Mansouri"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">UAE Phone *</label><input class="form-input" id="co-phone" placeholder="+971 50 000 0000"></div>
+            <div class="form-group"><label class="form-label">Email (optional)</label><input class="form-input" id="co-email" placeholder="khalid@email.com"></div>
+          </div>
+        </div>
+        <div class="checkout-step">
+          <div class="checkout-step-title">Delivery Information</div>
+          <div class="form-group"><label class="form-label">Emirate *</label>
+            <select class="form-input form-select" id="co-emirate" onchange="updateShipping()">
+              <option value="dubai">Dubai</option>
+              <option value="other">Abu Dhabi</option>
+              <option value="other">Sharjah</option>
+              <option value="other">Ras Al Khaimah</option>
+              <option value="other">Fujairah</option>
+              <option value="other">Ajman</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Full Address *</label><textarea class="form-textarea" id="co-address" style="min-height:80px" placeholder="Building, Street, Area"></textarea></div>
+          <div class="form-group"><label class="form-label">Delivery Notes</label><input class="form-input" id="co-notes" placeholder="Any special instructions..."></div>
+          <div class="shipping-badge">
+            <span>Delivery to <span id="shipping-emirate">Dubai</span></span>
+            <span id="shipping-cost-display" style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--champagne)">25 AED</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="order-summary">
+          <div class="order-summary-title">Order Summary</div>
+          <div id="checkout-items-summary"></div>
+          <div class="summary-divider"></div>
+          <div class="summary-row"><span>Subtotal</span><span id="co-subtotal">0 AED</span></div>
+          <div class="summary-row"><span>Shipping</span><span id="co-shipping">25 AED</span></div>
+          <div class="summary-row" id="co-discount-row" style="display:none;color:green"><span>Promo Discount</span><span id="co-discount">-0 AED</span></div>
+          <div class="summary-divider"></div>
+          <div class="summary-total"><span>Total</span><span id="co-total">0 AED</span></div>
+          <button class="pay-btn" onclick="processPayment()">Proceed to Payment</button>
+          <div class="secure-note">🔒 &nbsp;Secured by Ziina · SSL Encrypted</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE -->
+<div class="page" id="page-success">
+  <div class="success-page">
+    <div>
+      <div class="success-icon">✦</div>
+      <h1 class="success-title">Thank you.</h1>
+      <p class="success-sub">Your order has been received and is being prepared with care. Expect delivery within 3–5 business days.</p>
+      <div class="order-box">
+        <div class="order-box-title">Order Confirmation</div>
+        <div class="order-box-row"><span>Order ID</span><span class="order-box-id" id="success-order-id">#RTLH-0001</span></div>
+        <div class="order-box-row"><span>Status</span><span style="color:green">Confirmed</span></div>
+        <div class="order-box-row"><span>Estimated Delivery</span><span>3–5 Business Days</span></div>
+      </div>
+      <p style="font-size:13px;color:var(--warm-gray);margin-bottom:32px">You will receive a WhatsApp confirmation shortly.</p>
+      <button class="btn-primary" onclick="goPage('home')">Return to Atelier</button>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp Float -->
+<button class="whatsapp-float" onclick="openWhatsApp('Hello RTLH, I would like to enquire about your services.')">
+  💬 &nbsp;WhatsApp
+</button>
+
+<script>
+// ============================================================
+// PRODUCT CONFIG SYSTEM
+// ============================================================
+const PRODUCTS = [
+  {id:'p1',name:'Monogram Cardholder',category:'leather',emoji:'💳',basePrice:185,description:'Full-grain leather cardholder with space for 6 cards. Engraved with your initials in a refined serif style. Available in cognac, black, and natural tan.',customization:{engraving:true,stamp:true,maxStampChars:3,stampColors:['natural','gold','silver'],stampPrices:{natural:15,gold:20,silver:20}}},
+  {id:'p2',name:'Executive Pen Case',category:'leather',emoji:'🖊️',basePrice:245,description:'Structured leather pen case for two instruments. Magnetic closure, microfiber lining. A statement piece for the discerning professional.',customization:{engraving:true,stamp:false,stampColors:[],stampPrices:{}}},
+  {id:'p3',name:'Leather Journal Cover',category:'signature',emoji:'📔',basePrice:320,description:'Handcrafted journal cover in full-grain leather. Fits A5 notebooks. A daily companion worthy of your thoughts.',customization:{engraving:true,stamp:true,maxStampChars:3,stampColors:['natural','gold','silver'],stampPrices:{natural:15,gold:20,silver:20}}},
+  {id:'p4',name:'Signature Keychain',category:'accessories',emoji:'🗝️',basePrice:95,description:'Brushed brass keychain with a leather loop and engraved medallion. A refined everyday carry piece.',customization:{engraving:true,stamp:false,stampColors:[],stampPrices:{}}},
+  {id:'p5',name:'Travel Document Holder',category:'leather',emoji:'🛂',basePrice:390,description:'Full-grain leather passport holder with multiple card slots. RFID-lined. Engraved with your name or monogram.',customization:{engraving:true,stamp:true,maxStampChars:3,stampColors:['natural','gold','silver'],stampPrices:{natural:15,gold:20,silver:20}}},
+  {id:'p6',name:'Desk Nameplate',category:'signature',emoji:'🪪',basePrice:475,description:'Brushed metal desk nameplate with hand-engraved lettering. Available in brass, silver, and matte black. A presence on every desk.',customization:{engraving:true,stamp:false,stampColors:[],stampPrices:{}}},
+  {id:'p7',name:'Crystal Pen',category:'accessories',emoji:'✒️',basePrice:195,description:'Premium weighted pen with a crystal barrel and gold nib. Engraved with your name or a personal insignia.',customization:{engraving:true,stamp:false,stampColors:[],stampPrices:{}}},
+  {id:'p8',name:'Valet Tray',category:'signature',emoji:'🗂️',basePrice:560,description:'Handcrafted leather valet tray with a suede interior. Engraved exterior panel. An everyday ritual made beautiful.',customization:{engraving:true,stamp:true,maxStampChars:3,stampColors:['natural','gold','silver'],stampPrices:{natural:15,gold:20,silver:20}}}
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let cart = JSON.parse(localStorage.getItem('rtlh_cart')||'[]');
+let currentProduct = null;
+let currentCustomization = {type:'none',engravingText:'',stampText:'',stampColor:'gold'};
+let galleryTimer = null;
+let currentGalleryIndex = 0;
+let promoDiscount = 0;
+let promoCode = '';
+
+const PROMOS = {SAVE10:{type:'percent',value:10},VIP20:{type:'percent',value:20}};
+
+// ============================================================
+// NAV
+// ============================================================
+function goPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  window.scrollTo(0,0);
+  updateCartBadge();
+  if(p==='home')renderHomeProd();
+  if(p==='store')renderStore();
+  if(p==='cart')renderCart();
+  if(p==='checkout')renderCheckout();
+}
+
+function toggleMobileNav(){
+  document.getElementById('mobile-nav').classList.toggle('open');
+}
+
+function updateCartBadge(){
+  const total = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cart-badge').textContent=total;
+}
+
+// ============================================================
+// RENDER HOME PRODUCTS
+// ============================================================
+function renderHomeProd(){
+  const c=document.getElementById('products-scroll-home');
+  if(!c)return;
+  c.innerHTML=PRODUCTS.slice(0,5).map(p=>`
+    <div class="product-card" onclick="openProduct('${p.id}')">
+      <div class="product-img">
+        <div class="product-img-inner"><div style="font-size:80px">${p.emoji}</div></div>
+        <div class="product-badge">${p.category}</div>
+      </div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-price">From ${p.basePrice} AED</div>
+      <div class="product-desc">${p.description.slice(0,80)}...</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// STORE
+// ============================================================
+let activeFilter='all';
+function filterProducts(cat){
+  activeFilter=cat;
+  document.querySelectorAll('[id^=filter-]').forEach(b=>b.classList.remove('active'));
+  document.getElementById('filter-'+cat).classList.add('active');
+  renderStore();
+}
+
+function renderStore(){
+  const filtered=activeFilter==='all'?PRODUCTS:PRODUCTS.filter(p=>p.category===activeFilter);
+  const g=document.getElementById('store-grid');
+  if(!g)return;
+  g.innerHTML=filtered.map(p=>`
+    <div class="product-card" onclick="openProduct('${p.id}')">
+      <div class="product-img">
+        <div class="product-img-inner"><div style="font-size:80px">${p.emoji}</div></div>
+        <div class="product-badge">${p.category}</div>
+      </div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-price">From ${p.basePrice} AED</div>
+      <div class="product-desc">${p.description.slice(0,100)}...</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// PRODUCT PAGE
+// ============================================================
+const GALLERY_ICONS = ['🖊️','✨','🌿','💫'];
+
+function openProduct(id){
+  currentProduct = PRODUCTS.find(p=>p.id===id);
+  if(!currentProduct)return;
+  currentCustomization = {type:'none',engravingText:'',stampText:'',stampColor:'gold'};
+  goPage('product');
+  renderProductPage();
+  startGallery();
+}
+
+function startGallery(){
+  clearInterval(galleryTimer);
+  currentGalleryIndex=0;
+  updateGalleryDisplay();
+  galleryTimer=setInterval(()=>{
+    currentGalleryIndex=(currentGalleryIndex+1)%4;
+    updateGalleryDisplay();
+  },5000);
+}
+
+function updateGalleryDisplay(){
+  const el=document.getElementById('gallery-main-img');
+  if(el){
+    el.style.opacity='0';
+    setTimeout(()=>{
+      el.textContent=GALLERY_ICONS[currentGalleryIndex];
+      el.style.opacity='1';
+      el.style.fontSize='120px';
+      el.style.color='var(--champagne-light)';
+    },300);
+  }
+  const dots=document.getElementById('gallery-dots');
+  if(dots) dots.innerHTML=[0,1,2,3].map(i=>`<div class="gallery-dot${i===currentGalleryIndex?' active':''}" onclick="setGallery(${i})"></div>`).join('');
+}
+
+function setGallery(i){
+  clearInterval(galleryTimer);
+  currentGalleryIndex=i;
+  updateGalleryDisplay();
+  galleryTimer=setInterval(()=>{currentGalleryIndex=(currentGalleryIndex+1)%4;updateGalleryDisplay();},5000);
+}
+
+function renderProductPage(){
+  const p=currentProduct;
+  if(!p)return;
+  const panel=document.getElementById('product-info-panel');
+
+  const colorOptions = p.customization.stampColors.map(c=>{
+    const cDots={gold:'#C9A96E',silver:'#A0A0A0',natural:'#8B7355'};
+    const cLabels={gold:'Gold +20 AED',silver:'Silver +20 AED',natural:'Natural +15 AED'};
+    return `<button class="custom-option color-opt" id="stamp-color-${c}" onclick="selectStampColor('${c}')" data-color="${c}">
+      <span class="color-dot" style="background:${cDots[c]}"></span>${cLabels[c]}
+    </button>`;
+  }).join('');
+
+  panel.innerHTML=`
+    <div class="product-breadcrumb"><span style="cursor:pointer" onclick="goPage('store')">Collections</span> &nbsp;/&nbsp; ${p.name}</div>
+    <div class="product-info-name">${p.name}</div>
+    <div class="product-info-price" id="prod-price-display">${p.basePrice} AED</div>
+    <div class="product-info-desc">${p.description}</div>
+
+    <div class="custom-section">
+      <span class="custom-label">Customization</span>
+      <div class="custom-options">
+        <button class="custom-option active" id="cust-none" onclick="selectCustomType('none')">No Customization</button>
+        ${p.customization.engraving?`<button class="custom-option" id="cust-engraving" onclick="selectCustomType('engraving')">Engraving</button>`:''}
+        ${p.customization.stamp?`<button class="custom-option" id="cust-stamp" onclick="selectCustomType('stamp')">Stamp</button>`:''}
+      </div>
+    </div>
+
+    <div id="engraving-section" style="display:none">
+      <div class="custom-section">
+        <span class="custom-label">Engraving Text</span>
+        <input class="engraving-input" id="engraving-input" maxlength="40" placeholder="Your name or message..." oninput="updateEngravingText(this.value)">
+        <div style="font-size:11px;color:var(--warm-gray);margin-top:6px">Max 40 characters · Arabic &amp; English supported</div>
+      </div>
+    </div>
+
+    <div id="stamp-section" style="display:none">
+      <div class="custom-section">
+        <span class="custom-label">Stamp Initials (max ${p.customization.maxStampChars||3} chars)</span>
+        <input class="stamp-input" id="stamp-input" maxlength="${p.customization.maxStampChars||3}" placeholder="KAM" oninput="updateStampText(this.value)">
+      </div>
+      ${p.customization.stampColors.length?`<div class="custom-section">
+        <span class="custom-label">Stamp Color</span>
+        <div class="custom-options">${colorOptions}</div>
+      </div>`:''}
+    </div>
+
+    <div class="price-summary" id="price-summary">
+      <div class="price-row"><span>Base Price</span><span>${p.basePrice} AED</span></div>
+      <div class="price-row" id="custom-price-row" style="display:none"><span id="custom-price-label">Customization</span><span id="custom-price-val">+0 AED</span></div>
+      <div class="price-total"><span>Total</span><span id="prod-total-price">${p.basePrice} AED</span></div>
+    </div>
+
+    <button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button>
+    <button class="whatsapp-btn" onclick="openWhatsApp('I want a custom order for ${p.name}')">💬 &nbsp;Special Order via WhatsApp</button>
+  `;
+
+  // Sticky cart
+  const sticky=document.getElementById('sticky-add-btn');
+  if(sticky) sticky.onclick=addToCart;
+}
+
+function selectCustomType(type){
+  currentCustomization.type=type;
+  document.querySelectorAll('#cust-none,#cust-engraving,#cust-stamp').forEach(b=>{if(b)b.classList.remove('active')});
+  const active=document.getElementById('cust-'+type);
+  if(active)active.classList.add('active');
+  document.getElementById('engraving-section').style.display=type==='engraving'?'block':'none';
+  document.getElementById('stamp-section').style.display=type==='stamp'?'block':'none';
+  updatePriceDisplay();
+}
+
+function selectStampColor(color){
+  currentCustomization.stampColor=color;
+  document.querySelectorAll('[id^=stamp-color-]').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById('stamp-color-'+color);
+  if(el)el.classList.add('active');
+  updatePriceDisplay();
+}
+
+function updateEngravingText(v){currentCustomization.engravingText=v;updatePriceDisplay();}
+function updateStampText(v){currentCustomization.stampText=v;updatePriceDisplay();}
+
+function updatePriceDisplay(){
+  if(!currentProduct)return;
+  let extra=0;
+  const type=currentCustomization.type;
+  if(type==='stamp'&&currentProduct.customization.stamp){
+    const prices=currentProduct.customization.stampPrices;
+    extra=prices[currentCustomization.stampColor]||0;
+    document.getElementById('custom-price-row').style.display='flex';
+    document.getElementById('custom-price-label').textContent='Stamp ('+currentCustomization.stampColor+')';
+    document.getElementById('custom-price-val').textContent='+'+extra+' AED';
+  } else if(type==='engraving'){
+    document.getElementById('custom-price-row').style.display='none';
+  } else {
+    document.getElementById('custom-price-row').style.display='none';
+  }
+  const total=currentProduct.basePrice+extra;
+  document.getElementById('prod-total-price').textContent=total+' AED';
+  document.getElementById('prod-price-display').textContent=total+' AED';
+}
+
+function addToCart(){
+  if(!currentProduct)return;
+  let extra=0;
+  const type=currentCustomization.type;
+  if(type==='stamp'&&currentProduct.customization.stamp){
+    const prices=currentProduct.customization.stampPrices;
+    extra=prices[currentCustomization.stampColor]||0;
+  }
+  const item={
+    id:Date.now(),
+    productId:currentProduct.id,
+    name:currentProduct.name,
+    emoji:currentProduct.emoji,
+    basePrice:currentProduct.basePrice,
+    extra,
+    price:currentProduct.basePrice+extra,
+    qty:1,
+    customization:{
+      type:currentCustomization.type,
+      engravingText:currentCustomization.engravingText,
+      stampText:currentCustomization.stampText,
+      stampColor:currentCustomization.type==='stamp'?currentCustomization.stampColor:''
+    }
+  };
+  cart.push(item);
+  localStorage.setItem('rtlh_cart',JSON.stringify(cart));
+  updateCartBadge();
+  goPage('cart');
+}
+
+// ============================================================
+// CART
+// ============================================================
+function renderCart(){
+  const container=document.getElementById('cart-content');
+  if(!container)return;
+  if(cart.length===0){
+    container.innerHTML=`<div class="cart-empty">
+      <div class="cart-empty-title">Your cart is empty.</div>
+      <p style="color:var(--warm-gray);margin-bottom:32px">Explore our collections to find your perfect piece.</p>
+      <button class="btn-primary" onclick="goPage('store')">Explore Collections</button>
+    </div>`;
+    return;
+  }
+  const subtotal=cart.reduce((s,i)=>s+(i.price*i.qty),0);
+  const discount=promoDiscount>0?Math.round(subtotal*promoDiscount/100):0;
+  container.innerHTML=`<div class="cart-layout">
+    <div>
+      ${cart.map(item=>`
+        <div class="cart-item">
+          <div class="cart-item-img" style="font-size:40px">${item.emoji}</div>
+          <div>
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-custom">${formatCustomization(item.customization)}</div>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="updateQty(${item.id},-1)">−</button>
+              <span class="qty-display">${item.qty}</span>
+              <button class="qty-btn" onclick="updateQty(${item.id},1)">+</button>
+            </div>
+          </div>
+          <div>
+            <div class="cart-item-price">${item.price*item.qty} AED</div>
+            <span class="cart-remove" onclick="removeItem(${item.id})">Remove</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div>
+      <div class="order-summary">
+        <div class="order-summary-title">Order Summary</div>
+        <div class="summary-row"><span>Subtotal</span><span>${subtotal} AED</span></div>
+        ${discount>0?`<div class="summary-row" style="color:green"><span>Promo (${promoCode})</span><span>-${discount} AED</span></div>`:''}
+        <div class="summary-divider"></div>
+        <div class="summary-total"><span>Subtotal</span><span>${subtotal-discount} AED</span></div>
+        <div class="promo-form">
+          <input class="promo-input" id="promo-input" placeholder="Promo code" value="${promoCode}">
+          <button class="promo-btn" onclick="applyPromo()">Apply</button>
+        </div>
+        <div class="promo-msg" id="promo-msg"></div>
+        <button class="checkout-btn" onclick="goPage('checkout')">Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function formatCustomization(c){
+  if(c.type==='none')return 'No customization';
+  if(c.type==='engraving')return `Engraving: "${c.engravingText||'—'}"`;
+  if(c.type==='stamp')return `Stamp: "${c.stampText||'—'}" · ${c.stampColor} finish`;
+  return '';
+}
+
+function updateQty(id,delta){
+  const item=cart.find(i=>i.id===id);
+  if(!item)return;
+  item.qty=Math.max(1,item.qty+delta);
+  localStorage.setItem('rtlh_cart',JSON.stringify(cart));
+  renderCart();
+  updateCartBadge();
+}
+
+function removeItem(id){
+  cart=cart.filter(i=>i.id!==id);
+  localStorage.setItem('rtlh_cart',JSON.stringify(cart));
+  renderCart();
+  updateCartBadge();
+}
+
+function applyPromo(){
+  const code=document.getElementById('promo-input').value.trim().toUpperCase();
+  const msg=document.getElementById('promo-msg');
+  if(PROMOS[code]){
+    promoDiscount=PROMOS[code].value;
+    promoCode=code;
+    msg.className='promo-msg success';
+    msg.textContent=`✓ ${promoDiscount}% discount applied`;
+    renderCart();
+  } else {
+    msg.className='promo-msg error';
+    msg.textContent='Invalid promo code';
+  }
+}
+
+// ============================================================
+// CHECKOUT
+// ============================================================
+function renderCheckout(){
+  updateShipping();
+  const items=document.getElementById('checkout-items-summary');
+  if(items){
+    const subtotal=cart.reduce((s,i)=>s+(i.price*i.qty),0);
+    items.innerHTML=cart.map(i=>`
+      <div class="summary-row"><span>${i.name} ×${i.qty}</span><span>${i.price*i.qty} AED</span></div>
+    `).join('');
+    updateCheckoutTotal();
+  }
+}
+
+function updateShipping(){
+  const sel=document.getElementById('co-emirate');
+  if(!sel)return;
+  const val=sel.value;
+  const cost=val==='dubai'?25:60;
+  const el=document.getElementById('shipping-cost-display');
+  const coShip=document.getElementById('co-shipping');
+  const shEmirate=document.getElementById('shipping-emirate');
+  if(el)el.textContent=cost+' AED';
+  if(coShip)coShip.textContent=cost+' AED';
+  if(shEmirate)shEmirate.textContent=sel.options[sel.selectedIndex].text;
+  updateCheckoutTotal();
+}
+
+function updateCheckoutTotal(){
+  const subtotal=cart.reduce((s,i)=>s+(i.price*i.qty),0);
+  const discount=promoDiscount>0?Math.round(subtotal*promoDiscount/100):0;
+  const sel=document.getElementById('co-emirate');
+  const shipping=sel&&sel.value==='dubai'?25:60;
+  const total=subtotal-discount+shipping;
+  const sub=document.getElementById('co-subtotal');
+  const tot=document.getElementById('co-total');
+  const disc=document.getElementById('co-discount');
+  const discRow=document.getElementById('co-discount-row');
+  if(sub)sub.textContent=subtotal+' AED';
+  if(tot)tot.textContent=total+' AED';
+  if(disc&&discount>0){disc.textContent='-'+discount+' AED';discRow.style.display='flex';}
+}
+
+function processPayment(){
+  const name=document.getElementById('co-name').value.trim();
+  const phone=document.getElementById('co-phone').value.trim();
+  if(!name||!phone){alert('Please fill in your name and phone number.');return;}
+  // Simulate Ziina redirect
+  const orderId='RTLH-'+Math.random().toString(36).substr(2,6).toUpperCase();
+  cart=[];
+  localStorage.setItem('rtlh_cart','[]');
+  updateCartBadge();
+  document.getElementById('success-order-id').textContent='#'+orderId;
+  goPage('success');
+}
+
+// ============================================================
+// WHATSAPP
+// ============================================================
+function openWhatsApp(msg){
+  const encoded=encodeURIComponent(msg);
+  window.open('https://wa.me/971500000000?text='+encoded,'_blank');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderHomeProd();
+updateCartBadge();
+</script>
+</body>
+</html>
